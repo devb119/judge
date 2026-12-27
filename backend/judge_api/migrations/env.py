@@ -4,7 +4,7 @@ from alembic import context
 from sqlalchemy import Connection
 
 from judge_api.database import create_database_engine
-from judge_api.legislation.models import LegalBase
+from judge_api.rag.models import LegalBase
 from judge_api.settings import Settings
 
 

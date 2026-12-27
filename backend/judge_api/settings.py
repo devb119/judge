@@ -27,3 +27,11 @@ class Settings(BaseSettings):
     db_password: SecretStr | None = None
     legislation_storage: Path = REPOSITORY_ROOT / "data" / "legislation"
     legislation_sources_file: Path | None = None
+    rag_provider: Literal["none", "mock", "openai"] = "none"
+    rag_openai_api_key: SecretStr | None = None
+    rag_openai_model: Literal["text-embedding-3-small", "text-embedding-3-large"] = (
+        "text-embedding-3-small"
+    )
+    rag_openai_dimensions: int = Field(default=1536, ge=1, le=3072)
+    rag_mock_dimensions: int = Field(default=256, ge=16, le=1536)
+    rag_embedding_batch_size: int = Field(default=32, ge=1, le=64)

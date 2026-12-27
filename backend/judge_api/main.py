@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from judge_api.api import API_VERSION, PURPOSE, router
 from judge_api.database import create_database_engine
 from judge_api.legislation.api import router as legislation_router
+from judge_api.rag.api import router as retrieval_router
 from judge_api.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -45,11 +46,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description=PURPOSE,
         lifespan=lifespan,
     )
+    app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
     )
     app.include_router(router)
     app.include_router(legislation_router, prefix=f"/api/{API_VERSION}")
+    app.include_router(retrieval_router, prefix=f"/api/{API_VERSION}")
     return app

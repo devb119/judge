@@ -2,7 +2,7 @@
 
 JUDGE is a human-centred judicial decision support research project focused initially on Queensland, Australia. The project will explore how simulated adversarial proceedings and evidence-grounded reports can support human review. Judicial officers retain responsibility for decisions.
 
-Phases 1–3 deliver a React application, a versioned FastAPI service, and a PostgreSQL corpus of structured Queensland legislation. See the [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for the implementation and planned work.
+Phases 1–4 deliver a React application, a versioned FastAPI service, and a searchable PostgreSQL corpus of structured Queensland legislation. See the [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for the implementation and planned work.
 
 ## Local development
 
@@ -67,6 +67,35 @@ python -m judge_api.legislation.cli ingest --act criminal-code --file data/legis
 With the full Compose stack running, use `docker compose -f infrastructure/compose.yaml exec backend python -m judge_api.legislation.cli ingest --all`. Compose mounts `data/` as `/workspace/data`. Use `/workspace/data/legislation/incoming/...` for a manually saved file inside the container. The examples use the same syntax in PowerShell and POSIX shells.
 
 Browse `/api/v1/legislation`, then `/api/v1/legislation/{document_id}/versions` and `/api/v1/legislation/{document_id}/versions/{version_id}/provisions`. All three return `items` and `next_offset`. Pass `offset` and `limit` to page through the corpus. Version and provision responses include provenance and State of Queensland attribution. See the [source and archive guide](data/README.md) for the licence, registry, and parser limitations.
+
+## Legal retrieval
+
+Migrate the database and ingest the Acts before building the retrieval index. Building chunks is sufficient for PostgreSQL full-text search. Embedding indexing is an explicit additional step.
+
+```sh
+python -m alembic -c backend/alembic.ini upgrade head
+python -m judge_api.rag.cli build-chunks --dry-run
+python -m judge_api.rag.cli build-chunks
+python -m judge_api.rag.cli search --mode lexical --query "common assault"
+python -m judge_api.rag.cli index --provider mock
+python -m judge_api.rag.cli status --provider mock
+python -m judge_api.rag.cli evaluate --provider mock
+```
+
+`build-chunks`, `index`, and `search` accept repeatable `--version` options. `index` accepts `--batch-size` and `--batch-limit` and resumes from committed batches. With the Compose stack running, prefix the same Python commands with `docker compose -f infrastructure/compose.yaml exec backend`.
+
+Mock embeddings are for offline integration. To configure them for the API, set `JUDGE_RAG_PROVIDER=mock`. To use OpenAI, configure `JUDGE_RAG_OPENAI_API_KEY` and review the workload first. The default OpenAI embedding space is `text-embedding-3-small` at 1536 dimensions. Token estimates use JUDGE's local counting rule. The SDK records actual reported input tokens for completed requests. [OpenAI embeddings guide](https://developers.openai.com/api/docs/guides/embeddings)
+
+```sh
+python -m judge_api.rag.cli index --provider openai --dry-run
+python -m judge_api.rag.cli index --provider openai --confirm-paid --batch-limit 2
+```
+
+For semantic API queries using OpenAI, also set `JUDGE_RAG_PROVIDER=openai` and pass `allow_remote: true` only for public query text. Keep confidential case material out of remote embedding requests. The CLI uses `--confirm-paid` for remote search and evaluation. Without a compatible embedding index or permitted provider, semantic and hybrid requests report lexical fallback.
+
+`POST /api/v1/retrieval/search` accepts a query, mode, document and version filters, `as_of_date`, `top_k`, `candidate_limit`, and `context_budget`. `POST /api/v1/retrieval/lookup` accepts an Act title or ID and a section, clause, source anchor, or hierarchical path. For Criminal Code section 1, pass `schedule: "1"` or `enclosing_act: true` to select the scope. `GET /api/v1/retrieval/status` describes indexed versions, chunks, and embedding coverage. The API is documented under `/docs`.
+
+When a date is supplied, JUDGE requires a source-stated closed interval, the exact reported validity start, or a matching official point-in-time selection date within the known bounds. An unknown end date remains unknown. Without a date, the default is the latest ingested version per Act, with a currency warning. Pass `compare_versions: true` to request results across multiple versions. See the [benchmark report](docs/RETRIEVAL_EVALUATION.md) for observed quality and coverage limitations.
 
 ## Tests and checks
 

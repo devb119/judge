@@ -13,6 +13,8 @@ dependencies = [
     "defusedxml>=0.7,<1",
     "fastapi>=0.168.5,<1",
     "httpx2>=2,<3",
+    "openai>=2,<3",
+    "pgvector>=0.4,<1",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "sqlalchemy[asyncio]>=2.0,<3",
@@ -28,6 +30,7 @@ include = ["judge_api", "judge_api.*"]
 [tool.setuptools.package-data]
 "judge_api.migrations" = ["script.py.mako"]
 "judge_api.legislation" = ["sources.toml"]
+"judge_api.rag" = ["benchmark.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]

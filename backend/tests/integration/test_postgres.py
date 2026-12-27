@@ -37,6 +37,7 @@ def test_fresh_database_migration_and_readiness(
                     await connection.scalar(text("SELECT '[1,2]'::vector::text"))
                     == "[1,2]"
                 )
+                await connection.exec_driver_sql("DROP TABLE legal_chunk_embeddings")
                 await connection.exec_driver_sql("DROP EXTENSION vector")
         finally:
             await engine.dispose()
@@ -65,3 +66,6 @@ def test_readiness_on_connection_failure(fresh_database: Settings) -> None:
         assert response.status_code == 503
         assert response.json() == {"status": "unavailable"}
         assert client.get("/api/v1/health").json() == {"status": "ok"}
+        unavailable = client.get("/api/v1/retrieval/status")
+        assert unavailable.status_code == 503
+        assert unavailable.json() == {"detail": "Retrieval database unavailable"}

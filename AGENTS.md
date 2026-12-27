@@ -9,6 +9,8 @@
 - Keep `/api/v1/health` independent of PostgreSQL. Use `/api/v1/ready` for database connectivity, Alembic heads, and pgvector checks. Keep connection details out of public responses.
 - Trigger legislation ingestion through the CLI. Restrict downloads to the approved official source, preserve raw bytes and licensing, and publish each parsed version in one database transaction.
 - Keep legal validity dates distinct from retrieval and download dates. Use the official version identifier and a version-scoped hierarchy. Treat unsupported markup as a validation error and keep unknown metadata null.
+- Treat retrieval chunks and embeddings as derived data. Preserve every represented provision identity and increment the strategy version when changing chunk boundaries or text. Match provider, model, dimension, configuration, and chunk hash for every vector search.
+- Historical retrieval requires evidence for the requested date. Keep ingestion warnings and citation provenance visible, and keep explicit same-version expansion bounded. Restrict remote embedding calls to public legislation or queries that the caller explicitly approves for remote processing.
 - Use `data/` for fixture and source documentation as needed. Keep private case material, credentials, downloaded corpora, and generated indexes outside version control.
 
 ## Conventions and testing
@@ -22,4 +24,4 @@
 ## Research constraints
 
 - Design for human review and keep responsibility for decisions with judicial officers. Keep research outputs traceable to sources and make limitations visible as those capabilities are introduced.
-- Follow the agreed phase scope. Phase 3 covers Queensland legislation ingestion and inspection. Embeddings, retrieval, LLM providers, agents, simulation, and case management are roadmap work.
+- Follow the agreed phase scope. Phase 4 covers legal indexing, retrieval, and evaluation. Generative LLM integration, agents, simulation, and case management are roadmap work.

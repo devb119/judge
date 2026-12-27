@@ -22,11 +22,20 @@ Version identity uses the official descriptor ID when present, the source-stated
 
 The paginated read-only API returns the corpus, version history, and ordered provisions under `/api/v1/legislation`. Original files stay on the host filesystem. See the [source and archive guide](../data/README.md) for verification results and coverage limits.
 
+## Implemented in Phase 4
+
+Alembic revision `0003_legal_retrieval` adds the retrieval index alongside the Phase 3 corpus. Deterministic chunks group sections and meaningful descendants, retain the schedule hierarchy, and link to the versioned source rows. Definitions and examples, notes, and penalties receive separate chunk categories. Long sections split by child boundaries and can repeat a short lead-in. The passage uses the stored provision text and can differ from the XML's layout or its interleaving of parent and child text.
+
+Exact lookup uses the original corpus and distinguishes sections from schedule clauses. Full-text search ranks a weighted PostgreSQL `tsvector` with a GIN index. Semantic search uses exact pgvector cosine distance after corpus and vector-space filtering. Hybrid search applies reciprocal rank fusion and keeps one ranked passage per root provision and version. Non-operative rows are available through explicit status filters for exact and lexical retrieval. They are excluded from normal searches and embedding workloads. Context expansion uses compatible same-version references and a bounded excerpt budget.
+
+Index builds are identified by version and strategy. Embeddings also require matching provider, model, dimension, configuration, and chunk content hash. The indexer commits completed batches and resumes missing or stale rows. The status endpoint reports index coverage. Remote API calls require explicit opt-in and the OpenAI provider uses the official SDK. Lexical search and normal startup work without credentials.
+
+Temporal selection keeps effective dates, source selection dates, download dates, and retrieval timestamps distinct. An unknown end date never supplies continuing coverage. The API returns an uncertainty warning for missing or ambiguous historical coverage, preserves ingestion warnings, and identifies the strategy used. The retrieval APIs return excerpts and source metadata for human review.
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| Retrieval | Retrieve relevant legal passages and carry source identifiers and citations through to downstream consumers. |
 | LLM integration | Use a provider-independent API with typed inputs and outputs. Define roles for prosecution, defence, evidence, legal research, judicial analysis, and verification. |
 | Courtroom orchestration | Coordinate staged exchanges with Python and `asyncio`, retain an auditable record, and surface disagreement and unresolved evidence questions. |
 | Case management and interface | Handle case materials, review permissions, simulation history, and reports that let people inspect the supporting sources. |
