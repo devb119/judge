@@ -1,5 +1,9 @@
 # Data
 
+## Case samples
+
+`case_samples/example.json` and the dossiers in `case_samples/scenarios/` are invented for testing. They cover a straightforward case, contradictory witnesses, a possible statutory exception, legislation outside the corpus, and missing evidence. Courtroom workflow outputs default to `runs/`, which Git ignores. Keep private case material out of this directory.
+
 ## Official Queensland legislation
 
 Use the whole-Act QuILLS XML export from the Queensland Legislation website. Its nested elements, version descriptor, validity dates and native IDs support deterministic extraction. The site also publishes HTML and PDF and operates a separately registered API. The parser uses public XML exports and can accept files saved manually through the official XML download. Requests stop when the site refuses access. [Official format and download guidance](https://www.legislation.qld.gov.au/help/legislation) · [API access agreement](https://www.legislation.qld.gov.au/api/usage-guidelines)

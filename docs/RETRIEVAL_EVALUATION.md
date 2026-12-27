@@ -61,3 +61,7 @@ Each mode matched all 161 checked citations and returned zero wrong-version hits
 The no-vector run recorded nine exact lookups and 19 lexical fallbacks for each requested vector mode. The ranked-only vector scores were null.
 
 Live OpenAI embedding and generative verification remain pending explicit authorisation. The Phase 5 dry run still estimated 533,973 input tokens across 5,362 pending OpenAI embeddings. The Phase 5 checks used no paid API requests, consumed zero live tokens, and incurred zero provider charges.
+
+## Phase 6 status
+
+Phase 6 made agent retrieval configurable (lexical, semantic or hybrid, with explicit lexical fallback) and added separate consent for remote embeddings. The benchmark was not re-run in Phase 6. The development environment had no PostgreSQL server and no authorised OpenAI credentials, so no embedding indexing, live semantic evaluation or paid request took place. The Phase 5 results above remain the latest measured figures.

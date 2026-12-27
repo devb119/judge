@@ -1,0 +1,25 @@
+{
+  "case_id": "fictional-scenario-4-outside-corpus",
+  "kind": "fictional",
+  "public_research": true,
+  "as_of_date": "2026-12-14",
+  "charges": [
+    {
+      "id": "C-1",
+      "allegation": "The invented council alleges a public nuisance offence under legislation that is not in the JUDGE corpus.",
+      "act": "Summary Offences Act 2005",
+      "section": "6"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-401",
+      "kind": "allegation",
+      "label": "Fictional complaint",
+      "source": "Invented council complaint form",
+      "excerpt": "A resident complained that loud music played in the park after midnight."
+    }
+  ],
+  "disputed_claims": [],
+  "legal_questions": ["Which provision governs public nuisance in the supplied allegation?"]
+}

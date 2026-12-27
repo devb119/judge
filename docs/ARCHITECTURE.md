@@ -51,12 +51,31 @@ Evidence facts reference stable dossier IDs. Corpus authorities bind IDs to a sp
 
 Verification independently resolves supplied locators where the local corpus permits it. Its optional model review has no callable tools and leaves deterministic findings intact. Judge uses neutral assistance by default. Simulated findings require explicit research mode and eligible dossiers. OpenAI CLI generation additionally requires public fictional data and explicit consent. Generative and embedding configuration and authorisation are separate.
 
+## Implemented in Phase 6
+
+Phase 6 first hardened the agent layer:
+
+- **Handoffs.** Contract 2.0 submissions (`agents/handoff.py`) keep the complete role output, stable submission, run, claim and issue IDs, the task kind, stage and round, provider, model and prompt version, coverage notices, checks, authority provenance, and the IDs of reviewed submissions. A SHA-256 fingerprint binds each submission to the exact dossier contents, and a digest detects alteration. Prompts and output contracts moved to version 2.0 together.
+- **Integrity.** Runs re-check earlier submissions and refuse invalid ones. Only Verification accepts them, to report them as findings. Unknown evidence, authority and claim IDs fail closed. Partial authority excerpts and contradicting dossier evidence that a claim does not acknowledge become unresolved support checks. A claim's `reference_status` records citation identity only. Its `support_status` stays `unassessed`. A failed run never returns a submission.
+- **Retrieval limits.** Validated `AgentLimits` (`agents/limits.py`) configure retrieval mode with explicit lexical fallback, top-k, excerpt and segment sizes, hierarchy and legal context budgets, tool calls, and input and output budgets, with role overrides. Remote embedding needs its own consent, and queries that repeat case material stay local.
+- **Outcome safeguards.** Judge contracts carry typed observations. `agents/safeguards.py` layers contract, register, directive and assertion checks, replacing the keyword-only test.
+
+The courtroom orchestrator (`orchestration/`) is deterministic application code built on the standalone runner. Its explicit state machine runs case preparation, then parallel Evidence and Legal Research, independent parallel party submissions, preliminary judicial analysis, Judge-proposed clarification that the orchestrator validates, targeted rebuttal, independent verification, final synthesis, and final verification with one bounded repair. A budget ledger reserves executions, tokens and tool calls before parallel launches and holds back capacity for critical stages. A semaphore, per-agent timeouts and cooperative cancellation bound execution. Concurrent agents use separate database sessions through `DatabaseCorpus`. Context assembly selects records per role and stage, never drops critical records, and reports omissions. Typed events use bounded, drop-oldest subscriptions. Reports are structured JSON with deterministic Markdown. Workflow state stays in memory and serialises to JSON and JSONL. Three execution profiles (`single-agent`, `independent`, `judge-centric`) prepare future ablation studies. See the [courtroom workflow](COURTROOM_WORKFLOW.md).
+
+## Implemented in Phase 7
+
+Phase 7 first fixed Phase 6 defects that persistence would have exposed. An unexpected orchestrator error now ends the run as `failed` with a report and a `workflow.failed` event. A crashed agent settles its reservation as unknown usage instead of releasing it. A submission that fails the integrity check is recorded as a failed execution, never as a completed one. Grounding checks are retained on executions. The event bus can continue numbering after persisted events.
+
+- **Persistence (`persistence/`).** Migration `0005_case_management` adds nine tables: cases, case revisions, revision evidence, workflow runs, agent executions, submissions, events, reports and run authorities. Run authorities reference `legal_document_versions` with `ON DELETE RESTRICT` instead of copying the corpus. Triggers make revisions, evidence, executions, submissions, events, reports and authorities immutable. Further triggers fix a case's classification once it has revisions, require each revision to match that classification, freeze a run's configuration, and enforce the run state machine. `PostgresStore` runs each operation in one transaction.
+- **Cases (`cases/`).** Fictional, offline-benchmark and real classifications, with a separate research-use label. Revisions are complete validated dossiers with server-computed fingerprints. Optimistic concurrency uses `base_revision_id` for revisions and `version` for metadata. Evidence keeps its identity and records content changes across revisions.
+- **Runs (`runs/`).** A run stores an immutable configuration snapshot without credentials, a reproducibility manifest and a request digest for idempotency. `WorkflowManager` claims queued runs with `FOR UPDATE SKIP LOCKED` under a renewable lease. It persists events, executions and submissions in batched transactions, and it applies cancellation cooperatively. On restart it marks stale runs `interrupted` and never repeats them. Shutdown waits a grace period, then interrupts.
+- **API.** REST endpoints for cases, revisions, evidence, runs, records, events, reports, exports and configuration, plus an SSE stream with Last-Event-ID replay. Access is limited to loopback clients or an execution token. Remote providers always need the token and server-side enablement. See [case management](CASE_MANAGEMENT.md) and the [API reference](API.md).
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| Courtroom orchestration | Coordinate staged exchanges with Python and `asyncio`, retain an auditable record, and surface disagreement and unresolved evidence questions. |
-| Case management and interface | Handle case materials, review permissions, simulation history, and reports that let people inspect the supporting sources. |
+| Interface and access | Build frontend workflows over the Phase 7 API, with authentication, review permissions and reports that let people inspect the supporting sources. |
 | Evaluation | Measure retrieval quality, evidence and citation accuracy, and the usefulness of reports to human reviewers. |
 
 Reports are intended to support review by people. Future designs should preserve the distinction between source material, agent claims, and verified findings, and record the provenance needed to trace each result.

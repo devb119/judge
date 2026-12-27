@@ -2,7 +2,7 @@
 
 JUDGE is a human-centred judicial decision support research project focused initially on Queensland, Australia. The project will explore how simulated adversarial proceedings and evidence-grounded reports can support human review. Judicial officers retain responsibility for decisions.
 
-Phases 1–5 deliver a React application, a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, and six standalone research agents. See the [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
+Phases 1–7 deliver a React application, a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, six standalone research agents, a bounded multi-agent courtroom workflow, and persistent case management with a background workflow execution API. See the [architecture](docs/ARCHITECTURE.md), [courtroom workflow](docs/COURTROOM_WORKFLOW.md), [case management](docs/CASE_MANAGEMENT.md), [API reference](docs/API.md) and [roadmap](docs/ROADMAP.md).
 
 ## Local development
 
@@ -115,9 +115,9 @@ python -m judge_api.agents.cli run --agent judge --provider mock --case-file dat
 python -m judge_api.agents.cli run --agent verification --case-file data/case_samples/example.json --submission-file prosecution.json --submission-file defence.json
 ```
 
-On Windows PowerShell 5.1, use `| Set-Content -Encoding utf8 prosecution.json` and the equivalent Defence command when saving output for reuse. The CLI accepts a previous run's JSON or a standalone submission contract. Judge runs in neutral assistance mode by default. Use `--mode research` for isolated simulation with a fictional or authorised offline benchmark dossier. Add `--assisted-review --provider mock` to Verification for separate advisory observations.
+On Windows PowerShell 5.1, use `| Set-Content -Encoding utf8 prosecution.json` and the equivalent Defence command when saving output for reuse. The CLI accepts a previous run's JSON or a standalone submission contract. Submissions use handoff contract 2.0. Each one is bound to the exact dossier by a SHA-256 fingerprint, keeps the complete role output, and gives every fact, legal claim and issue a stable ID. A submission that fails its integrity check is refused, except by Verification, which reports it. Phase 5 submission files are still accepted, but they are flagged as unbound legacy inputs. Initial Prosecution and Defence runs accept Evidence and Legal Research submissions only, never the opposing party's. Judge runs in neutral assistance mode by default. Use `--mode research` for isolated simulation with a fictional or authorised offline benchmark dossier. Add `--assisted-review --provider mock` to Verification for separate advisory observations.
 
-The deterministic mock exercises the tools and output contracts offline. Legal tools use local exact and lexical retrieval. Remote generation uses the OpenAI Responses API. To opt in for a public fictional dossier, set `JUDGE_LLM_OPENAI_API_KEY` and `JUDGE_LLM_MODEL`, then select `--provider openai --confirm-remote`. The CLI supports `--model` and optional reasoning effort through `JUDGE_LLM_REASONING_EFFORT`. Its time and token budgets are in `.env.example`. The default provider is `mock`. Keep real case material local. Live OpenAI generation and embeddings await authorised verification. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+The deterministic mock exercises the tools and output contracts offline. Legal tools use local exact and lexical retrieval by default. `--retrieval-mode semantic|hybrid` uses a compatible embedding index, falls back to lexical results with a warning, and with `--no-lexical-fallback` reports the gap instead. Remote embeddings need the separate `--confirm-remote-embedding` flag. Search queries that repeat case material stay local. The `JUDGE_AGENT_*` settings in `.env.example` set top-k, excerpt and segment sizes, hierarchy and context budgets, and input limits, with role-specific overrides. Remote generation uses the OpenAI Responses API. To opt in for a public fictional dossier, set `JUDGE_LLM_OPENAI_API_KEY` and `JUDGE_LLM_MODEL`, then select `--provider openai --confirm-remote`. The CLI supports `--model` and optional reasoning effort through `JUDGE_LLM_REASONING_EFFORT`. Its time and token budgets are in `.env.example`. The default provider is `mock`. Keep real case material local. Live OpenAI generation and embeddings await authorised verification. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
 A mock Evidence run returns the following excerpt from its structured result. The full run also includes execution status, prompt version, usage, tool audit, and checks.
 
@@ -136,9 +136,38 @@ A mock Evidence run returns the following excerpt from its structured result. Th
 
 Verification with valid sources reports `reference_checks` separately from `substantive_status`, which defaults to `unassessed`. A resolved reference establishes provenance. A human reviewer assesses the argument, relevance, completeness, and legal applicability. See [agent contracts and permissions](docs/ARCHITECTURE.md#implemented-in-phase-5).
 
+## Courtroom workflow
+
+The workflow CLI runs all six agents in a bounded, Judge-centric sequence. Evidence and Legal Research run first, then independent Prosecution and Defence submissions. A preliminary Judge analysis may propose clarification questions, which the orchestrator validates before running them. Targeted rebuttals and independent verification follow, then a verified final synthesis. Use `--dry-run` to see the plan and limits without running agents.
+
+```sh
+python -m judge_api.orchestration.cli run --case-file data/case_samples/example.json --dry-run
+python -m judge_api.orchestration.cli run --case-file data/case_samples/example.json --provider mock --output-dir data/runs/example
+python -m judge_api.orchestration.cli run --case-file data/case_samples/scenarios/contradictory-witnesses.json --provider mock --no-corpus --profile independent
+python -m judge_api.orchestration.cli research --authorised-research --case-file data/case_samples/example.json --provider mock
+```
+
+Each run writes `result.json`, `events.jsonl` and an 18-section `report.md` to the output directory. The default is `data/runs/<run-id>/`, which Git ignores. Options set the profile (`single-agent`, `independent` or `judge-centric`), clarification and rebuttal rounds, agent, token, tool, time and cost budgets, concurrency, context budget, retrieval mode, assisted verification and a fixed `--run-id`. Remote generation (`--confirm-remote`) and remote embedding (`--confirm-remote-embedding`) need separate consent. Assistance mode never recommends an outcome. Research mode requires `--authorised-research` and an eligible dossier, and it withholds any simulated finding while material questions remain unresolved. See the [courtroom workflow guide](docs/COURTROOM_WORKFLOW.md) for stages, policies, failure handling, events and limitations.
+
+## Case management and workflow API
+
+Apply migrations (`upgrade head` adds `0005_case_management`) and start the backend. The API process runs an in-process background worker that executes queued workflow runs from PostgreSQL. Create a case, import a JSON dossier as its first revision, then start a run:
+
+```sh
+curl -s -X POST http://127.0.0.1:8000/api/v1/cases -H 'Content-Type: application/json' -d '{"title":"Fictional matter","research_use":"public-research"}'
+curl -s -X POST http://127.0.0.1:8000/api/v1/cases/$CASE/revisions -H 'Content-Type: application/json' -d @revision.json
+curl -s -X POST http://127.0.0.1:8000/api/v1/cases/$CASE/runs -H 'Content-Type: application/json' -H 'Idempotency-Key: first-run' -d '{"config":{"profile":"judge-centric"}}'
+curl -N http://127.0.0.1:8000/api/v1/runs/$RUN/stream
+curl -s http://127.0.0.1:8000/api/v1/runs/$RUN/report.md
+```
+
+Cases are `fictional` by default. Revisions are immutable, fingerprinted by the server, and created only from a complete validated dossier with `base_revision_id` set to the current revision. Runs keep the revision they started from, so editing a case never changes an earlier result. A start request returns `202` immediately. Monitor the run through `GET /runs/{id}`, the paginated event list or the SSE stream. Cancellation is cooperative, and a cancelled remote request may still incur charges. If the process stops, a later start marks abandoned runs `interrupted` and does not repeat them.
+
+By default the case and run endpoints accept only loopback clients, and runs use the mock provider. Remote generation and remote embedding each need a server setting, `JUDGE_EXECUTION_TOKEN` sent as `X-Judge-Execution-Token`, per-run consent and a `public-research` fictional case. Real cases are limited to single-agent assistance with the mock provider. The `JUDGE_WORKFLOW_*`, `JUDGE_EXECUTION_*`, `JUDGE_CASES_ALLOW_DELETION`, `JUDGE_SSE_*` and limit settings are listed in `.env.example`. This is not an authenticated multi-user deployment. See [case management](docs/CASE_MANAGEMENT.md) for the data model, lifecycle, recovery and reproducibility levels, and the [API reference](docs/API.md) for endpoints, errors, idempotency and the SSE protocol.
+
 ## Tests and checks
 
-The following checks run without PostgreSQL.
+The following checks run without PostgreSQL. Backend unit tests exercise the case and run API through an in-memory store double in `backend/tests/unit/memory_store.py`, which is test-only.
 
 ```sh
 npm --prefix frontend run test
@@ -157,7 +186,7 @@ docker compose -f infrastructure/compose.yaml up -d --wait db
 python -m pytest backend/tests/integration
 ```
 
-The integration suite creates and drops isolated databases with generated names. The configured PostgreSQL role needs permission to create databases and install `vector` in them. The Compose development role has these permissions. Use a development or test instance for this suite.
+The integration suite creates and drops isolated databases with generated names. It includes a courtroom workflow run against a synthetic ingested Act, and the Phase 7 tests for the case migration, database triggers, queue claiming and leases, stale-run recovery and an end-to-end API run persisted in PostgreSQL. The configured PostgreSQL role needs permission to create databases and install `vector` in them. The Compose development role has these permissions. Use a development or test instance for this suite.
 
 ## Containers
 

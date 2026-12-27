@@ -126,7 +126,7 @@ def run(role, dossier, *, corpus=None, provider=None, options=None, **inputs):
 def test_each_role_executes_independently(role, dossier):
     result = run(role, dossier, corpus=SampleCorpus())
     assert result.status == "completed", result.error
-    assert result.prompt_version == "1.0"
+    assert result.prompt_version == "2.0"
     assert result.usage.requests == 0
     assert result.output is not None
     assert result.model == ("judge-fixture-v1" if role != "verification" else None)

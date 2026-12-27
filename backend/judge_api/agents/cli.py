@@ -6,6 +6,8 @@ from pathlib import Path
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from judge_api.agents.handoff import upgrade_legacy
+from judge_api.agents.limits import resolve_limits
 from judge_api.agents.registry import PROFILES, PROMPT_VERSION
 from judge_api.agents.runner import run_agent
 from judge_api.agents.schemas import Dossier, RunInput, Submission
@@ -27,6 +29,17 @@ def arguments(argv: list[str] | None = None) -> argparse.Namespace:
     run.add_argument("--mode", choices=("assistance", "research"), default="assistance")
     run.add_argument("--assisted-review", action="store_true")
     run.add_argument("--confirm-remote", action="store_true")
+    run.add_argument(
+        "--confirm-remote-embedding",
+        action="store_true",
+        help="Separately allow public legal search queries to use remote embeddings.",
+    )
+    run.add_argument("--retrieval-mode", choices=("lexical", "semantic", "hybrid"))
+    run.add_argument(
+        "--no-lexical-fallback",
+        action="store_true",
+        help="Report semantic retrieval gaps instead of falling back to lexical.",
+    )
     run.add_argument("--no-corpus", action="store_true")
     return parser.parse_args(argv)
 
@@ -48,7 +61,10 @@ async def run(args: argparse.Namespace) -> int:
         data = read_json(path)
         if isinstance(data, dict) and "submission" in data:
             data = data["submission"]
-        submissions.append(Submission.model_validate(data))
+        if isinstance(data, dict) and "contract_version" not in data:
+            submissions.append(upgrade_legacy(data, dossier))
+        else:
+            submissions.append(Submission.model_validate(data))
     request = RunInput(
         dossier=dossier,
         submissions=submissions,
@@ -56,6 +72,12 @@ async def run(args: argparse.Namespace) -> int:
         assisted_review=args.assisted_review,
     )
     settings = Settings()
+    overrides = {}
+    if args.retrieval_mode:
+        overrides["retrieval_mode"] = args.retrieval_mode
+    if args.no_lexical_fallback:
+        overrides["lexical_fallback"] = False
+    limits = resolve_limits(settings, args.agent, overrides)
     engine = None if args.no_corpus else create_database_engine(settings)
     corpus = (
         DatabaseCorpus(async_sessionmaker(engine), settings)
@@ -71,6 +93,8 @@ async def run(args: argparse.Namespace) -> int:
             provider_name=args.provider,
             model=args.model,
             consent=args.confirm_remote,
+            limits=limits,
+            remote_embedding=args.confirm_remote_embedding,
         )
     finally:
         if engine is not None:

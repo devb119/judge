@@ -4,28 +4,17 @@ from uuid import uuid5
 
 from sqlalchemy.exc import SQLAlchemyError
 
-from judge_api.agents.schemas import Check, Fact, Findings, LegalClaim, Submission
+from judge_api.agents.schemas import Check, Fact, LegalClaim, Submission
 from judge_api.agents.tools import Toolbox
 from judge_api.rag.schemas import LookupRequest
 
 UNTRUSTED_CITATION = re.compile(r"https?://|www\.|[\u2018\u201c\u201d\"]", re.I)
 SECTION = re.compile(r"\b(?:section\s+|s\.\s*)(\d+[a-z]*)\b", re.I)
-OUTCOME = re.compile(
-    r"\b(?:convict(?:ion|ed)?|acquit(?:tal|ted)?|sentenc(?:e|ing)|guilty)\b", re.I
-)
-
-
-def flat_facts(output: Findings) -> list[Fact]:
-    return [
-        *output.facts,
-        *getattr(output, "alternative_interpretations", []),
-        *getattr(output, "agreed", []),
-        *getattr(output, "disputed", []),
-    ]
+LABEL_ONLY = ("Fact is explicitly labelled", "Legal support is explicitly unresolved")
 
 
 async def establish_prior(
-    submissions: list[Submission], toolbox: Toolbox
+    submissions: list[Submission], toolbox: Toolbox, max_lookups: int = 40
 ) -> list[Check]:
     checks = []
     seen = set()
@@ -50,7 +39,7 @@ async def establish_prior(
                     )
                 )
                 continue
-            if toolbox.corpus is None or len(seen) > 10:
+            if toolbox.corpus is None or len(seen) > max_lookups:
                 checks.append(
                     Check(
                         target=locator.id,
@@ -123,18 +112,39 @@ def check_claims(
     *,
     allowed_authorities: set[str] | None = None,
     target_prefix: str = "",
+    submission_id=None,
 ) -> list[Check]:
+    """Check reference identity and quotations for each claim.
+
+    A valid result establishes that the references exist and any quotation
+    matches. It never establishes that the source supports the claim.
+    """
     checks = []
+    disputes = toolbox.dossier.disputed_claims
     for index, claim in enumerate([*facts, *legal], 1):
-        target = f"{target_prefix}claim-{index}"
+        identity = getattr(claim, "id", None)
+        target = identity or f"{target_prefix}claim-{index}"
         problems = []
         unresolved = []
+        support = []
         evidence = set(claim.evidence_ids)
         contrary = set(claim.contradicted_by)
         if evidence & contrary:
             problems.append("An evidence ID is on both sides of the same claim.")
         if (evidence | contrary) - toolbox.evidence.keys():
             problems.append("The claim cites an unknown evidence ID.")
+        for dispute in disputes:
+            for side, other in (
+                (dispute.supporting, dispute.contradicting),
+                (dispute.contradicting, dispute.supporting),
+            ):
+                missing = set(other) - contrary - evidence
+                if evidence & set(side) and missing:
+                    support.append(
+                        "The dossier records contradicting evidence "
+                        f"({', '.join(sorted(missing))}) that this claim does "
+                        "not acknowledge."
+                    )
         if UNTRUSTED_CITATION.search(claim.statement):
             problems.append(
                 "Use structured quotations and application-resolved citations."
@@ -175,6 +185,11 @@ def check_claims(
                 if not ids:
                     problems.append(
                         "A source-linked legal claim requires an authority ID."
+                    )
+                if any(source.partial for source in resolved):
+                    support.append(
+                        "A cited authority excerpt is partial. Exceptions, "
+                        "qualifications or definitions may be omitted."
                     )
                 if not any(source.status == "resolved" for source in resolved):
                     message = (
@@ -249,24 +264,35 @@ def check_claims(
                     problems.append(
                         "The quotation does not match a cited source excerpt."
                     )
+
+        def make(status, message, aspect=None):
+            return Check(
+                target=target,
+                status=status,
+                detail=message,
+                aspect=aspect
+                or (
+                    "quotation"
+                    if "quot" in message or "excerpt" in message
+                    else "identity"
+                ),
+                claim_id=identity,
+                submission_id=submission_id,
+            )
+
+        checks.extend(make("invalid", message) for message in problems)
+        checks.extend(make("unresolved", message) for message in unresolved)
         checks.extend(
-            Check(target=target, status="invalid", detail=message)
-            for message in problems
-        )
-        checks.extend(
-            Check(target=target, status="unresolved", detail=message)
-            for message in unresolved
+            make("unresolved", message, "support") for message in dict.fromkeys(support)
         )
         if not problems and not unresolved:
             checks.append(
-                Check(
-                    target=target,
-                    status="valid",
-                    detail=(
-                        "Supplied references and any quotation passed "
-                        "structural checks. "
-                        "Substantive correctness requires human review."
-                    ),
+                make(
+                    "valid",
+                    "Supplied references and any quotation passed "
+                    "structural checks. "
+                    "Substantive correctness requires human review.",
+                    "identity",
                 )
             )
     return checks

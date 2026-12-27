@@ -1,0 +1,46 @@
+{
+  "case_id": "fictional-scenario-2-contradictory-witnesses",
+  "kind": "fictional",
+  "public_research": true,
+  "as_of_date": "2026-12-14",
+  "charges": [
+    {
+      "id": "C-1",
+      "allegation": "The invented market committee alleges that a stallholder took a folding table belonging to a neighbouring stall.",
+      "act": "Criminal Code Act 1899",
+      "section": "391",
+      "schedule": "1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-201",
+      "kind": "testimony",
+      "label": "Fictional first witness",
+      "source": "Invented statement from a market visitor",
+      "excerpt": "I saw the stallholder fold the table and carry it to a van at about noon."
+    },
+    {
+      "id": "E-202",
+      "kind": "testimony",
+      "label": "Fictional second witness",
+      "source": "Invented statement from a neighbouring stallholder",
+      "excerpt": "The table stayed at the neighbouring stall until the market closed at 14:00."
+    },
+    {
+      "id": "E-203",
+      "kind": "document",
+      "label": "Fictional hire receipt",
+      "source": "Invented equipment hire receipt",
+      "excerpt": "The receipt records one folding table hired by the neighbouring stall for the day."
+    }
+  ],
+  "disputed_claims": [
+    {
+      "issue": "Whether the table was removed before the market closed.",
+      "supporting": ["E-201"],
+      "contradicting": ["E-202"]
+    }
+  ],
+  "legal_questions": ["What must be shown about taking for the supplied provision?"]
+}

@@ -1,0 +1,26 @@
+{
+  "case_id": "fictional-scenario-5-missing-evidence",
+  "kind": "fictional",
+  "public_research": true,
+  "as_of_date": "2026-12-14",
+  "charges": [
+    {
+      "id": "C-1",
+      "allegation": "The invented garden society alleges that a bicycle was taken from its shed.",
+      "act": "Criminal Code Act 1899",
+      "section": "391",
+      "schedule": "1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-501",
+      "kind": "allegation",
+      "label": "Fictional society complaint",
+      "source": "Invented garden society complaint",
+      "excerpt": "The society secretary reported the bicycle missing from the shed on Monday morning."
+    }
+  ],
+  "disputed_claims": [],
+  "legal_questions": ["What evidence would the supplied provision require that the dossier lacks?"]
+}

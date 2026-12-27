@@ -19,6 +19,8 @@ ErrorCode = Literal[
     "invalid_input",
     "grounding",
     "cancelled",
+    "budget",
+    "internal",
 ]
 
 

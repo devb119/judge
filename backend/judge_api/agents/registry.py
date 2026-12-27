@@ -5,17 +5,26 @@ from pydantic import BaseModel
 
 from judge_api.agents.schemas import (
     AssistedReview,
+    ClarificationAnswer,
     DefenceOutput,
     EvidenceOutput,
     JudgeAssistance,
+    JudgeFinal,
+    JudgeFinalResearch,
     JudgeResearch,
+    PreliminaryJudgment,
     ProsecutionOutput,
+    RebuttalOutput,
     ResearchOutput,
     Role,
+    TaskKind,
 )
 from judge_api.agents.tools import EVIDENCE_TOOLS, LEGAL_TOOLS
+from judge_api.llm.base import ProviderError
 
-PROMPT_VERSION = "1.0"
+# The prompt version names the shared, role and task prompts together with the
+# structured output contracts they describe. Change both together.
+PROMPT_VERSION = "2.0"
 PROMPTS = Path(__file__).with_name("prompts")
 
 
@@ -35,20 +44,72 @@ PROFILES: dict[Role, Profile] = {
     "verification": Profile(AssistedReview, (), 0),
 }
 
+OUTPUT_SCHEMAS: dict[str, type[BaseModel]] = {
+    schema.__name__: schema
+    for schema in (
+        EvidenceOutput,
+        ResearchOutput,
+        ProsecutionOutput,
+        DefenceOutput,
+        JudgeAssistance,
+        JudgeResearch,
+        PreliminaryJudgment,
+        ClarificationAnswer,
+        RebuttalOutput,
+        JudgeFinal,
+        JudgeFinalResearch,
+    )
+}
 
-def profile(role: Role, research: bool) -> Profile:
+TASK_ROLES: dict[TaskKind, set[Role]] = {
+    "initial": set(PROFILES),
+    "clarification": {"evidence", "legal-research", "prosecution", "defence"},
+    "rebuttal": {"prosecution", "defence"},
+    "preliminary": {"judge"},
+    "clarification-review": {"judge"},
+    "final": {"judge"},
+}
+
+
+def profile(role: Role, research: bool, kind: TaskKind = "initial") -> Profile:
+    if role not in TASK_ROLES[kind]:
+        raise ProviderError(
+            "invalid_input", f"The {role} role does not perform {kind} tasks."
+        )
     selected = PROFILES[role]
-    if role == "judge" and research:
-        return Profile(JudgeResearch, selected.tools, selected.max_calls)
-    return selected
+    output = selected.output
+    if kind == "clarification":
+        output = ClarificationAnswer
+    elif kind == "rebuttal":
+        output = RebuttalOutput
+    elif kind in {"preliminary", "clarification-review"}:
+        output = PreliminaryJudgment
+    elif kind == "final":
+        output = JudgeFinalResearch if research else JudgeFinal
+    elif role == "judge" and research:
+        output = JudgeResearch
+    return Profile(output, selected.tools, selected.max_calls)
 
 
-def instructions(role: Role, research: bool) -> str:
-    common = (PROMPTS / f"shared-v{PROMPT_VERSION}.md").read_text(encoding="utf-8")
-    role_text = (PROMPTS / f"{role}-v{PROMPT_VERSION}.md").read_text(encoding="utf-8")
-    mode = (
+TASK_PROMPTS: dict[TaskKind, str] = {
+    "clarification": "task-clarification",
+    "rebuttal": "task-rebuttal",
+    "preliminary": "task-preliminary",
+    "clarification-review": "task-preliminary",
+    "final": "task-final",
+}
+
+
+def instructions(role: Role, research: bool, kind: TaskKind = "initial") -> str:
+    def read(name: str) -> str:
+        return (PROMPTS / f"{name}-v{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+
+    parts = [read("shared"), read(role)]
+    if kind in TASK_PROMPTS:
+        parts.append(read(TASK_PROMPTS[kind]))
+    parts.append(
         "Explicit fictional/offline research simulation mode."
         if research
         else "Neutral assistance mode."
     )
-    return f"{common}\n\n{role_text}\n\n{mode}"
+    return "\n\n".join(parts)
