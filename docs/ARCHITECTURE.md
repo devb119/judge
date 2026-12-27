@@ -6,11 +6,16 @@ The monorepo contains independently runnable applications in the root-level `fro
 
 FastAPI exposes a liveness endpoint and a service metadata endpoint under `/api/v1`, with Pydantic response models and generated OpenAPI documentation. The application factory registers routes and CORS and sets up startup and shutdown logging. Pydantic settings read the root `.env` in the source checkout and support overrides through process environment variables.
 
+## Implemented in Phase 2
+
+PostgreSQL 17 runs with pgvector 0.8.2 and a named Compose volume. The database's published port binds to localhost for host-side development. The Compose migration service applies Alembic revisions before the API starts. Developers can also run those revisions with the host virtual environment. The initial revision owns the `vector` extension. Application tables and embedding dimensions are deferred.
+
+The FastAPI lifespan owns one lazy SQLAlchemy async engine per application instance and disposes it at shutdown. The `asyncpg` driver has bounded connection and command waits. FastAPI provides request-scoped sessions and callers control commits. Readiness checks database connectivity, verifies that the database's Alembic revisions match the packaged migration heads, and checks whether PostgreSQL has installed `vector`. The liveness endpoint and frontend status are independent of readiness.
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| Backend infrastructure | PostgreSQL with pgvector, schema migrations, and database integration tests. |
 | Queensland legal sources | Acquire and version legislation, preserve source provenance, and track effective dates and processing history. |
 | Retrieval | Retrieve relevant legal passages and carry source identifiers and citations through to downstream consumers. |
 | LLM integration | Use a provider-independent API with typed inputs and outputs. Define roles for prosecution, defence, evidence, legal research, judicial analysis, and verification. |

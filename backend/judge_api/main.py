@@ -2,11 +2,15 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from importlib.metadata import version
+from pathlib import Path
 
+from alembic.script import ScriptDirectory
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from judge_api.api import PURPOSE, router
+from judge_api.database import create_database_engine
 from judge_api.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -24,8 +28,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger.info(
             "Starting %s %s in %s", app.title, app.version, settings.environment
         )
-        yield
-        logger.info("Stopping %s", app.title)
+        migrations = ScriptDirectory(str(Path(__file__).with_name("migrations")))
+        app.state.migration_heads = frozenset(migrations.get_heads())
+        engine = create_database_engine(settings)
+        app.state.db_sessions = async_sessionmaker(engine, expire_on_commit=False)
+        try:
+            yield
+        finally:
+            await engine.dispose()
+            logger.info("Stopping %s", app.title)
 
     app = FastAPI(
         title="JUDGE",

@@ -1,7 +1,7 @@
 # Roadmap
 
 1. **Project foundation — implemented.** Establish the monorepo, React shell, FastAPI service, health and info endpoints, tests, and development setup.
-2. **Backend infrastructure — planned.** Introduce PostgreSQL and pgvector, connection settings, initial migrations, and database integration checks. Establish a repeatable local database workflow and a database readiness check.
+2. **Backend infrastructure — implemented.** Add PostgreSQL and pgvector, async connections and sessions, an Alembic extension migration, a database readiness endpoint, and a separate PostgreSQL integration suite.
 3. **Queensland legislation ingestion — planned.** Select authoritative sources, capture document versions and effective dates, and make ingestion repeatable with provenance and validation.
 4. **Legal RAG — planned.** Add indexing and retrieval with source references, then evaluate retrieval and citation quality against a curated query set.
 5. **LLM provider and agents — planned.** Define a provider-independent API and structured contracts for the prosecution, defence, evidence, legal research, judge, and verification roles.

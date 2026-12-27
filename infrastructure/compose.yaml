@@ -1,11 +1,45 @@
 name: judge
 
+x-backend: &backend
+  build: ../backend
+  image: judge-backend:dev
+  env_file:
+    - path: ../.env
+      required: false
+  environment:
+    JUDGE_DB_HOST: db
+    JUDGE_DB_PORT: '5432'
+    JUDGE_DB_NAME: ${JUDGE_DB_NAME:-judge}
+    JUDGE_DB_USER: ${JUDGE_DB_USER:-judge}
+    JUDGE_DB_PASSWORD: ${JUDGE_DB_PASSWORD:?Set JUDGE_DB_PASSWORD in the root .env}
+
 services:
+  db:
+    image: pgvector/pgvector:0.8.2-pg17-trixie
+    environment:
+      POSTGRES_DB: ${JUDGE_DB_NAME:-judge}
+      POSTGRES_USER: ${JUDGE_DB_USER:-judge}
+      POSTGRES_PASSWORD: ${JUDGE_DB_PASSWORD:?Set JUDGE_DB_PASSWORD in the root .env}
+    ports:
+      - '127.0.0.1:${JUDGE_DB_PORT:-5432}:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    <<: *backend
+    command: ['python', '-m', 'alembic', 'upgrade', 'head']
+    depends_on:
+      db:
+        condition: service_healthy
   backend:
-    build: ../backend
-    env_file:
-      - path: ../.env
-        required: false
+    <<: *backend
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - '127.0.0.1:8000:8000'
     healthcheck:
@@ -27,3 +61,6 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+volumes:
+  postgres_data:
