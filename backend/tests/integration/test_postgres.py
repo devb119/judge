@@ -1,11 +1,9 @@
 import asyncio
-from collections.abc import Iterator
-from pathlib import Path
 from uuid import uuid4
 
-import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -14,32 +12,10 @@ from judge_api.main import create_app
 from judge_api.settings import Settings
 
 
-@pytest.fixture
-def fresh_database() -> Iterator[Settings]:
-    admin = Settings(environment="test")
-    database = f"judge_test_{uuid4().hex}"
-
-    async def execute_database_ddl(statement: str) -> None:
-        engine = create_database_engine(admin)
-        try:
-            async with engine.connect() as connection:
-                await connection.execution_options(isolation_level="AUTOCOMMIT")
-                await connection.exec_driver_sql(statement)
-        finally:
-            await engine.dispose()
-
-    asyncio.run(
-        execute_database_ddl(f'CREATE DATABASE "{database}" TEMPLATE template0')
-    )
-    try:
-        yield admin.model_copy(update={"db_name": database})
-    finally:
-        asyncio.run(execute_database_ddl(f'DROP DATABASE "{database}"'))
-
-
-def test_fresh_database_migration_and_readiness(fresh_database: Settings) -> None:
-    ini = Path(__file__).resolve().parents[2] / "alembic.ini"
-    config = Config(str(ini), attributes={"settings": fresh_database})
+def test_fresh_database_migration_and_readiness(
+    fresh_database: Settings, alembic_config: Config
+) -> None:
+    heads = set(ScriptDirectory.from_config(alembic_config).get_heads())
 
     async def inspect_and_remove_extension() -> None:
         engine = create_database_engine(fresh_database)
@@ -49,7 +25,7 @@ def test_fresh_database_migration_and_readiness(fresh_database: Settings) -> Non
                 versions = await connection.scalars(
                     text("SELECT version_num FROM alembic_version")
                 )
-                assert versions.all() == ["0001_enable_vector"]
+                assert set(versions.all()) == heads
                 installed = await connection.scalar(
                     text(
                         "SELECT extversion FROM pg_catalog.pg_extension "
@@ -67,8 +43,8 @@ def test_fresh_database_migration_and_readiness(fresh_database: Settings) -> Non
 
     with TestClient(create_app(fresh_database)) as client:
         assert client.get("/api/v1/ready").status_code == 503
-        command.upgrade(config, "head")
-        command.upgrade(config, "head")
+        command.upgrade(alembic_config, "head")
+        command.upgrade(alembic_config, "head")
 
         response = client.get("/api/v1/ready")
         assert response.status_code == 200

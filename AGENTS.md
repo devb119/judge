@@ -7,6 +7,8 @@
 - Keep runtime dependencies and development extras in `backend/pyproject.toml`. Commit the frontend npm lockfile with dependency changes and use `npm ci` for clean installs.
 - Manage database connections with SQLAlchemy async sessions and schema changes with Alembic revisions in `backend/judge_api/migrations/`. Keep each session request-scoped and have its caller own transaction commits.
 - Keep `/api/v1/health` independent of PostgreSQL. Use `/api/v1/ready` for database connectivity, Alembic heads, and pgvector checks. Keep connection details out of public responses.
+- Trigger legislation ingestion through the CLI. Restrict downloads to the approved official source, preserve raw bytes and licensing, and publish each parsed version in one database transaction.
+- Keep legal validity dates distinct from retrieval and download dates. Use the official version identifier and a version-scoped hierarchy. Treat unsupported markup as a validation error and keep unknown metadata null.
 - Use `data/` for fixture and source documentation as needed. Keep private case material, credentials, downloaded corpora, and generated indexes outside version control.
 
 ## Conventions and testing
@@ -20,4 +22,4 @@
 ## Research constraints
 
 - Design for human review and keep responsibility for decisions with judicial officers. Keep research outputs traceable to sources and make limitations visible as those capabilities are introduced.
-- Follow the agreed phase scope. Phase 2 covers PostgreSQL, pgvector, migrations, and readiness. Ingestion, retrieval, LLM providers, agents, simulation, and case management are roadmap work.
+- Follow the agreed phase scope. Phase 3 covers Queensland legislation ingestion and inspection. Embeddings, retrieval, LLM providers, agents, simulation, and case management are roadmap work.

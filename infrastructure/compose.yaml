@@ -37,6 +37,8 @@ services:
         condition: service_healthy
   backend:
     <<: *backend
+    volumes:
+      - ../data:/workspace/data
     depends_on:
       migrate:
         condition: service_completed_successfully

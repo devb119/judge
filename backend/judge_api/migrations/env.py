@@ -4,11 +4,12 @@ from alembic import context
 from sqlalchemy import Connection
 
 from judge_api.database import create_database_engine
+from judge_api.legislation.models import LegalBase
 from judge_api.settings import Settings
 
 
 def run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection)
+    context.configure(connection=connection, target_metadata=LegalBase.metadata)
     with context.begin_transaction():
         context.run_migrations()
 
@@ -24,7 +25,7 @@ async def run_online() -> None:
 
 
 if context.is_offline_mode():
-    context.configure(dialect_name="postgresql")
+    context.configure(dialect_name="postgresql", target_metadata=LegalBase.metadata)
     with context.begin_transaction():
         context.run_migrations()
 else:

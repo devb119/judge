@@ -1,0 +1,18 @@
+[[acts]]
+key = "criminal-code"
+official_id = "act-1899-009"
+title = "Criminal Code Act 1899"
+minimum_sections = 400
+required_section_schedules = ["1"]
+
+[[acts]]
+key = "evidence"
+official_id = "act-1977-047"
+title = "Evidence Act 1977"
+minimum_sections = 100
+
+[[acts]]
+key = "justices"
+official_id = "act-1886-017"
+title = "Justices Act 1886"
+minimum_sections = 100

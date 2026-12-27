@@ -12,11 +12,20 @@ PostgreSQL 17 runs with pgvector 0.8.2 and a named Compose volume. The database'
 
 The FastAPI lifespan owns one lazy SQLAlchemy async engine per application instance and disposes it at shutdown. The `asyncpg` driver has bounded connection and command waits. FastAPI provides request-scoped sessions and callers control commits. Readiness checks database connectivity, verifies that the database's Alembic revisions match the packaged migration heads, and checks whether PostgreSQL has installed `vector`. The liveness endpoint and frontend status are independent of readiness.
 
+## Implemented in Phase 3
+
+The legislation CLI uses a packaged TOML registry with three approved Queensland Acts. It retrieves the official whole-Act XML or accepts a manually saved export, validates the QuILLS structure, and archives the original bytes by SHA-256. The parser retains the document hierarchy and order, version metadata, native anchors, definitions, and explicit same-document links. It separates examples and penalties into rows and excludes identified editorial material. Unsupported operative elements fail validation.
+
+Alembic revision `0002_legislation_corpus` adds four tables. `legal_documents` holds stable document IDs and official identities. `legal_document_versions` holds validity dates, download and retrieval provenance, hashes, archive references, and warnings. `legal_provisions` stores each version's ordered hierarchy, with a foreign key to the parent within the same version. `legislation_ingestion_runs` records each Act attempt and links successful attempts to their published version. A database transaction publishes the document, version, and provisions together after validation.
+
+Version identity uses the official descriptor ID when present, the source-stated validity start otherwise, and a digest of the structured provisions when both fields are missing. Re-imports leave the original version unchanged. Conflicting content for an existing verified identity is rejected for review. Retrieval time and the date selected in a point-in-time URL do not establish validity dates. Missing dates stay null.
+
+The paginated read-only API returns the corpus, version history, and ordered provisions under `/api/v1/legislation`. Original files stay on the host filesystem. See the [source and archive guide](../data/README.md) for verification results and coverage limits.
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| Queensland legal sources | Acquire and version legislation, preserve source provenance, and track effective dates and processing history. |
 | Retrieval | Retrieve relevant legal passages and carry source identifiers and citations through to downstream consumers. |
 | LLM integration | Use a provider-independent API with typed inputs and outputs. Define roles for prosecution, defence, evidence, legal research, judicial analysis, and verification. |
 | Courtroom orchestration | Coordinate staged exchanges with Python and `asyncio`, retain an auditable record, and surface disagreement and unresolved evidence questions. |

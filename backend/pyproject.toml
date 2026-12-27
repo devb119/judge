@@ -10,7 +10,9 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.16,<2",
     "asyncpg>=0.30,<1",
+    "defusedxml>=0.7,<1",
     "fastapi>=0.168.5,<1",
+    "httpx2>=2,<3",
     "pydantic>=2.10,<3",
     "pydantic-settings>=2.7,<3",
     "sqlalchemy[asyncio]>=2.0,<3",
@@ -18,13 +20,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["httpx2>=2,<3", "pytest>=8,<10", "ruff>=0.11,<1"]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1"]
 
 [tool.setuptools.packages.find]
 include = ["judge_api", "judge_api.*"]
 
 [tool.setuptools.package-data]
 "judge_api.migrations" = ["script.py.mako"]
+"judge_api.legislation" = ["sources.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]

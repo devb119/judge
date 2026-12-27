@@ -9,8 +9,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
-from judge_api.api import PURPOSE, router
+from judge_api.api import API_VERSION, PURPOSE, router
 from judge_api.database import create_database_engine
+from judge_api.legislation.api import router as legislation_router
 from judge_api.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -50,4 +51,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET"],
     )
     app.include_router(router)
+    app.include_router(legislation_router, prefix=f"/api/{API_VERSION}")
     return app

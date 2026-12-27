@@ -25,3 +25,5 @@ class Settings(BaseSettings):
     db_name: str = "judge"
     db_user: str = "judge"
     db_password: SecretStr | None = None
+    legislation_storage: Path = REPOSITORY_ROOT / "data" / "legislation"
+    legislation_sources_file: Path | None = None

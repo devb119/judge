@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic fixture. Contains no text from Queensland legislation. -->
+<!DOCTYPE act SYSTEM "quills.dtd">
+<act id="act-2000-999" title="JUDGE Test Act 2000" first.valid.date="2024-03-01"
+     last.valid.date="2024-09-30" version.desc.id="test-reprint-a" in.force="yes">
+  <coverdata><toc>Skip to main content</toc></coverdata>
+  <wrapper><body>
+  <clause id="sec.1"><no>1</no><heading>Enclosing provision</heading>
+    <block><txt>An<em> example </em>provision cites <intref refid="sch.1">schedule 1</intref>.</txt></block>
+    <historynote>Editorial history for the fixture.</historynote>
+    <note id="sec.1-note">A separately represented note.</note>
+    <note id="sec.1-editorial" type="editorial"><txt>Editorial note.</txt></note>
+    <note id="sec.1-history" type="example"><block><historynote>Repealed heading.</historynote></block></note>
+  </clause>
+  <clause id="sec.2"><no>2</no><heading>[Repealed]</heading><repealed/></clause>
+  </body></wrapper>
+  <schedules><schedule id="sch.1"><no>Schedule 1</no><heading>Example Code</heading>
+    <part id="sch.1-pt.1"><heading><no>1</no>Introductory</heading>
+      <codechapter id="sch.1-ch.1"><no>Chapter 1</no><heading>Interpretation</heading>
+        <division id="sch.1-div.1"><no>1</no><heading>Words and phrases</heading>
+          <clause id="sch.1-sec.1"><no>1</no><heading>Definitions</heading>
+            <txt>In this example—</txt>
+            <definition id="sch.1-sec.1-def.example"><def.term>example item</def.term>
+              <txt>means an item set out in the following subsection.</txt>
+              <li id="sch.1-sec.1-def.example-para.a"><no>(a)</no><txt>A scoped definition limb.</txt></li>
+            </definition>
+            <subclause id="sch.1-sec.1-ss.1"><no>(1)</no><txt>Conditions include—</txt>
+              <li id="sch.1-sec.1-ss.1-para.a"><no>(a)</no><txt>the first condition.</txt>
+                <li><no>(i)</no><txt>a nested qualification.</txt></li>
+              </li>
+            </subclause>
+          </clause>
+        </division>
+      </codechapter>
+    </part>
+    <schedule id="sch.1-sch.1"><no>1</no><heading>Nested schedule</heading>
+      <clause id="sch.1-sch.1-cl.1"><no>1</no><txt>This numbering starts again.</txt></clause>
+    </schedule>
+  </schedule></schedules>
+  <endnotes><txt>End of document editorial history.</txt></endnotes>
+</act>
