@@ -1,0 +1,41 @@
+﻿@import 'tailwindcss';
+
+@theme {
+  --color-paper: #f8f6f0;
+  --color-panel: #fdfcf8;
+  --color-ink: #172b36;
+  --color-muted: #475862;
+  --color-accent: #3b6355;
+  --color-rule: #d7d9ce;
+  --font-display: Georgia, Cambria, 'Times New Roman', serif;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .page-width {
+    @apply mx-auto w-full max-w-6xl px-6 sm:px-10;
+  }
+
+  .connection::before {
+    content: '';
+    @apply size-2.5 shrink-0 rounded-full bg-current;
+  }
+
+  .connection[data-state='connected'] {
+    color: var(--color-accent);
+  }
+
+  .connection[data-state='unavailable'] {
+    color: #9b4335;
+  }
+}
