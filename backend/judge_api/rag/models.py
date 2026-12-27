@@ -12,7 +12,7 @@ from sqlalchemy import (
     String,
     Text,
 )
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from judge_api.legislation.models import LegalBase
@@ -65,6 +65,7 @@ class LegalChunk(LegalBase):
     act_title: Mapped[str] = mapped_column(String(250))
     heading: Mapped[str] = mapped_column(Text)
     passage: Mapped[str] = mapped_column(Text)
+    segments: Mapped[list[dict]] = mapped_column(JSONB, server_default="[]")
     content_sha256: Mapped[str] = mapped_column(String(64))
     token_count: Mapped[int]
     search_vector: Mapped[str] = mapped_column(

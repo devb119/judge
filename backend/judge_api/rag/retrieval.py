@@ -24,10 +24,12 @@ from judge_api.rag.indexing import (
 from judge_api.rag.models import ChunkBuild, ChunkEmbedding, ChunkProvision, LegalChunk
 from judge_api.rag.schemas import (
     Context,
+    CoverageNotice,
     LookupRequest,
     RankedPassage,
     SearchRequest,
     SearchResponse,
+    SourceSegment,
 )
 from judge_api.rag.structure import provision_kind_sql
 from judge_api.rag.temporal import VersionSet, select_versions
@@ -121,63 +123,77 @@ async def exact_hits(
     )
     hits = []
     for row in selected:
-        parts = [excerpt(row)]
-        paths = [row.path]
+        descendants = []
         if row.status == "present":
-            descendants = (
+            descendants = list(
                 await session.scalars(
                     select(LegalProvision)
                     .where(
                         LegalProvision.version_id == row.version_id,
                         LegalProvision.path.startswith(row.path + "/", autoescape=True),
                         LegalProvision.status == "present",
-                        LegalProvision.kind.not_in(("note", "example", "penalty")),
                     )
                     .order_by(LegalProvision.position)
-                    .limit(35)
+                    .limit(36)
                 )
-            ).all()
-            # Exclude descendants of separately classified supplements as well.
-            sections = [
-                part
-                for part in descendants
-                if part.text
+            )
+        candidates = [
+            row,
+            *(
+                member
+                for member in descendants[:35]
+                if member.text
                 and not any(
-                    segment.startswith(("note:", "penalty:", "example:"))
-                    for segment in part.path.split("/")[len(row.path.split("/")) :]
+                    part.startswith(("note:", "example:", "penalty:"))
+                    for part in member.path[len(row.path) + 1 :].split("/")
                 )
-            ]
-            # Stop at a provision boundary unless the first excerpt is oversized.
-            passage_tokens = 280
-            for part in sections:
-                if (
-                    sum(token_count(text) for text in parts) + token_count(part.text)
-                    > passage_tokens
-                ):
-                    if not any(parts):
-                        parts.append(split_text(part.text, passage_tokens)[0])
-                        paths.append(part.path)
-                    break
-                parts.append(part.text)
-                paths.append(part.path)
-        text = "\n\n".join(filter(None, parts))
-        slices = split_text(text, 280)
-        hits.append(
-            RankedPassage(
-                passage=slices[0] if slices else "",
-                category=category(row),
-                citation=citation(row, versions, provisions),
-                source_paths=paths,
-                rank=len(hits) + 1,
-                strategy="exact",
+            ),
+        ]
+        provisions.update(
+            await provision_map(
+                session, {(member.version_id, member.path) for member in candidates}
             )
         )
-    provisions.update(
-        await provision_map(
-            session,
-            {(hit.citation.version_id, p) for hit in hits for p in hit.source_paths},
+        segments = []
+        remaining = 280
+        truncated = len(descendants) == 36
+        for member in candidates:
+            text = excerpt(member)
+            if not text:
+                continue
+            if not remaining:
+                truncated = True
+                break
+            part = split_text(text, remaining)[0]
+            partial = part != text
+            segments.append(
+                SourceSegment(
+                    text=part,
+                    citation=citation(member, versions, provisions),
+                    partial=partial,
+                )
+            )
+            remaining -= token_count(part)
+            if partial:
+                truncated = True
+                break
+        hits.append(
+            RankedPassage(
+                passage="\n\n".join(segment.text for segment in segments),
+                citation=citation(row, versions, provisions),
+                category=category(row),
+                source_paths=list(
+                    dict.fromkeys(
+                        [row.path, *(s.citation.provision_path for s in segments)]
+                    )
+                ),
+                rank=len(hits) + 1,
+                strategy="exact",
+                segments=segments,
+                assembled=len(segments) > 1,
+                truncated=truncated,
+            )
         )
-    )
     return hits, provisions
 
 
@@ -188,15 +204,26 @@ def exact_ambiguous(rows: list[LegalProvision], versions: VersionSet) -> bool:
 async def lookup(session: AsyncSession, args: LookupRequest) -> SearchResponse:
     if args.version_id:
         args = args.model_copy(update={"version_ids": [args.version_id]})
-    versions, warnings = await select_versions(session, args, args.act)
+    versions, coverage = await select_versions(session, args, args.act)
     rows = await exact_rows(session, args, versions) if versions else []
     ambiguous = exact_ambiguous(rows, versions)
     if ambiguous:
-        warnings.append(
-            "Ambiguous legal reference. Specify the Act, schedule, anchor, or path."
+        coverage.append(
+            CoverageNotice(
+                code="ambiguous_reference",
+                message=(
+                    "Ambiguous legal reference. Specify the Act, "
+                    "schedule, anchor, or path."
+                ),
+            )
         )
     if not rows and versions:
-        warnings.append("No matching provision in the selected version and scope.")
+        coverage.append(
+            CoverageNotice(
+                code="reference_unavailable",
+                message="No matching provision in the selected version and scope.",
+            )
+        )
     hits, provisions = await exact_hits(session, rows, versions, args.top_k)
     ctx, more = await contexts(
         session, hits, versions, provisions, 0 if ambiguous else args.context_budget
@@ -207,7 +234,8 @@ async def lookup(session: AsyncSession, args: LookupRequest) -> SearchResponse:
         hits=hits,
         context=ctx,
         ambiguous=ambiguous,
-        warnings=warnings + more,
+        coverage=coverage,
+        warnings=[notice.message for notice in coverage] + more,
     )
 
 
@@ -345,17 +373,29 @@ async def ranked_hits(
         if fusion
         else list(candidates)
     )
-    excluded = {
-        (hit.citation.version_id, hit.citation.provision_path) for hit in existing
-    }
+    seen: dict[tuple[UUID, str], list[str]] = {}
+    for hit in existing:
+        for segment in hit.segments:
+            identity = (segment.citation.version_id, segment.citation.provision_path)
+            seen.setdefault(identity, []).append(segment.text)
     selected = []
     for key in ordered:
         if len(existing) + len(selected) >= limit:
             break
         row = candidates[key]
-        if (row.version_id, row.path) not in excluded:
-            selected.append(row)
-            excluded.add((row.version_id, row.path))
+        if not row.segments or all(
+            any(
+                segment["text"] in known
+                for known in seen.get((row.version_id, segment["path"]), [])
+            )
+            for segment in row.segments
+        ):
+            continue
+        selected.append(row)
+        for segment in row.segments:
+            seen.setdefault((row.version_id, segment["path"]), []).append(
+                segment["text"]
+            )
     mapping = (
         (
             await session.scalars(
@@ -388,6 +428,20 @@ async def ranked_hits(
                     provisions[chunk.version_id, chunk.path], versions, provisions
                 ),
                 source_paths=paths[chunk.id],
+                segments=[
+                    SourceSegment(
+                        text=segment["text"],
+                        partial=segment["partial"],
+                        citation=citation(
+                            provisions[chunk.version_id, segment["path"]],
+                            versions,
+                            provisions,
+                        ),
+                    )
+                    for segment in chunk.segments
+                ],
+                assembled=len(chunk.segments) > 1,
+                truncated=any(segment["partial"] for segment in chunk.segments),
                 category=chunk.category,
                 strategy=mode,
                 rank=len(hits) + 1,
@@ -436,15 +490,21 @@ async def named_act(session: AsyncSession, query: str) -> str | None:
     return None
 
 
+def warn(response: SearchResponse, code, message: str) -> None:
+    response.coverage.append(CoverageNotice(code=code, message=message))
+    response.warnings.append(message)
+
+
 async def search(
     session: AsyncSession, args: SearchRequest, settings: Settings
 ) -> SearchResponse:
     act = await named_act(session, args.query)
-    versions, warnings = await select_versions(session, args, act)
+    versions, coverage = await select_versions(session, args, act)
     response = SearchResponse(
         requested_mode=args.mode,
         actual_mode="lexical",
-        warnings=warnings,
+        coverage=coverage,
+        warnings=[notice.message for notice in coverage],
         context=Context(budget=args.context_budget),
     )
     if not versions:
@@ -478,8 +538,10 @@ async def search(
         exact, provisions = await exact_hits(session, rows, versions, args.top_k)
         response.ambiguous = exact_ambiguous(rows, versions)
         if response.ambiguous:
-            response.warnings.append(
-                "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+            warn(
+                response,
+                "ambiguous_reference",
+                "The exact reference is ambiguous. Choose a schedule, path, or anchor.",
             )
         if exact:
             response.hits = exact
@@ -496,16 +558,23 @@ async def search(
                 response.warnings.extend(more)
             return response
         # An explicit citation should not quietly return an approximate substitute.
-        response.warnings.append(
-            "The exact provision was not found in the selected version and scope."
+        warn(
+            response,
+            "reference_unavailable",
+            "The exact provision was not found in the selected version and scope.",
         )
         response.actual_mode = "exact"
         return response
 
     built = await selected_builds(session, versions)
     if len(built) < len(versions):
-        response.warnings.append(
-            "One or more covered versions do not have current chunks. Run build-chunks."
+        warn(
+            response,
+            "index_unavailable",
+            (
+                "One or more covered versions do not have "
+                "current chunks. Run build-chunks."
+            ),
         )
     filters = chunk_predicates(args, versions)
     lexical, semantic = [], []
@@ -528,6 +597,11 @@ async def search(
         session, lexical, semantic, versions, args.top_k, response.actual_mode, exact
     )
     response.hits = hits
+    warn(
+        response,
+        "relevance_unconfirmed",
+        "Ranked candidates do not establish topical coverage or applicable authority.",
+    )
     response.context, more = await contexts(
         session, hits, versions, provisions, args.context_budget, args.query
     )

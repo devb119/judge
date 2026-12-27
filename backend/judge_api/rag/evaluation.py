@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from math import ceil
 from pathlib import Path
 from statistics import median
@@ -21,11 +22,7 @@ async def evaluate(
     session: AsyncSession, settings: Settings, allow_remote: bool
 ) -> dict:
     cases = json.loads(BENCHMARK.read_text(encoding="utf-8"))
-    modes = (
-        ["lexical"]
-        if settings.rag_provider == "none"
-        else ["lexical", "semantic", "hybrid"]
-    )
+    modes = ("lexical", "semantic", "hybrid")
     rows = (
         await session.execute(
             select(LegalProvision, LegalDocument, LegalVersion)
@@ -52,6 +49,8 @@ async def evaluate(
     for mode in modes:
         recalls, reciprocal, latencies, details = [], [], [], []
         ranked_only = []
+        actual_modes = Counter()
+        execution_paths = Counter()
         correct = cited = wrong_version = usage = 0
         for case in cases:
             args = SearchRequest.model_validate(
@@ -68,6 +67,15 @@ async def evaluate(
             )
             start = perf_counter()
             response = await search(session, args, settings)
+            actual_modes[response.actual_mode] += 1
+            path = response.actual_mode
+            if response.actual_mode == "exact":
+                path = "exact_reference"
+            elif response.embedding_provider:
+                path = f"{response.embedding_provider}_{response.actual_mode}"
+            elif mode != "lexical" and response.actual_mode == "lexical":
+                path = "lexical_fallback"
+            execution_paths[path] += 1
             latencies.append((perf_counter() - start) * 1000)
             expected = {tuple(item) for item in case["expected"]}
             expected_dates = {act: day for act, _, day in expected}
@@ -117,16 +125,19 @@ async def evaluate(
                 if expected
                 else None
             )
-            if recall is not None:
+            if recall is not None and response.actual_mode in (mode, "exact"):
                 recalls.append(recall)
                 reciprocal.append(1 / first if first else 0)
-                if response.actual_mode != "exact":
+                if response.actual_mode == mode:
                     ranked_only.append((*recall, 1 / first if first else 0))
             usage += response.api_input_tokens or 0
             details.append(
                 {
                     "id": case["id"],
                     "actual_mode": response.actual_mode,
+                    "execution_path": path,
+                    "embedding_provider": response.embedding_provider,
+                    "coverage_codes": [item.code for item in response.coverage],
                     "first_relevant_rank": first,
                     "recall_at_5": recall[0] if recall else None,
                     "recall_at_10": recall[1] if recall else None,
@@ -138,9 +149,18 @@ async def evaluate(
                 }
             )
         results[mode] = {
-            "recall_at_5": round(sum(row[0] for row in recalls) / len(recalls), 4),
-            "recall_at_10": round(sum(row[1] for row in recalls) / len(recalls), 4),
-            "mrr_at_10": round(sum(reciprocal) / len(reciprocal), 4),
+            "actual_modes": dict(actual_modes),
+            "execution_paths": dict(execution_paths),
+            "scored_cases": len(recalls),
+            "recall_at_5": round(sum(row[0] for row in recalls) / len(recalls), 4)
+            if recalls
+            else None,
+            "recall_at_10": round(sum(row[1] for row in recalls) / len(recalls), 4)
+            if recalls
+            else None,
+            "mrr_at_10": round(sum(reciprocal) / len(reciprocal), 4)
+            if reciprocal
+            else None,
             "citation_correctness": {"correct": correct, "checked": cited},
             "wrong_version_hits": wrong_version,
             "ranked_only": {

@@ -8,7 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from judge_api.legislation.models import LegalProvision
 from judge_api.legislation.sources import COPYRIGHT, LICENCE_URL, attribution
 from judge_api.rag.chunks import SUPPLEMENTAL, excerpt, split_text, token_count
-from judge_api.rag.schemas import Citation, Context, ContextExcerpt, RankedPassage
+from judge_api.rag.schemas import (
+    Citation,
+    Context,
+    ContextExcerpt,
+    RankedPassage,
+    SourceSegment,
+)
 from judge_api.rag.structure import provision_kind
 from judge_api.rag.temporal import VersionSet, selection_date
 
@@ -111,38 +117,77 @@ async def contexts(
     if not hits or not budget:
         return context, []
 
-    def add(passage: str, source: Citation, relationship, kind: str, cap: int) -> None:
-        limit = min(context.budget - context.estimated_tokens, cap)
-        if not passage.strip() or limit <= 0:
-            return
-        part = split_text(passage, limit)[0]
-        context.excerpts.append(
-            ContextExcerpt(
-                passage=part,
-                citation=source,
-                relationship=relationship,
-                category=kind,
-                truncated=part != passage,
-            )
-        )
-        context.estimated_tokens += token_count(part)
+    supplied: dict[tuple[UUID, str], list[str]] = {}
 
-    seen = {
-        (hit.citation.version_id, path) for hit in hits for path in hit.source_paths
-    }
-    # Reserve part of the budget for linked context.
+    def add(
+        segments: list[SourceSegment],
+        source: Citation,
+        relationship,
+        kind: str,
+        cap: int,
+        already_partial: bool = False,
+    ) -> list[SourceSegment]:
+        remaining = min(context.budget - context.estimated_tokens, cap)
+        included = []
+        for segment in segments:
+            if remaining <= 0:
+                break
+            key = (segment.citation.version_id, segment.citation.provision_path)
+            previous = supplied.setdefault(key, [])
+            if any(segment.text in known for known in previous):
+                continue
+            parts = split_text(segment.text, remaining)
+            if not parts:
+                continue
+            part = parts[0]
+            previous.append(part)
+            included.append(
+                segment.model_copy(
+                    update={
+                        "text": part,
+                        "partial": part != segment.text or segment.partial,
+                    }
+                )
+            )
+            size = token_count(part)
+            context.estimated_tokens += size
+            remaining -= size
+        if included:
+            context.excerpts.append(
+                ContextExcerpt(
+                    passage="\n\n".join(part.text for part in included),
+                    citation=source,
+                    relationship=relationship,
+                    category=kind,
+                    assembled=len(included) > 1,
+                    truncated=already_partial
+                    or len(included) < len(segments)
+                    or any(part.partial for part in included),
+                    segments=included,
+                )
+            )
+        return included
+
     share = max(1, (budget * 2 // 3) // min(len(hits), 5))
+    visible = []
     for hit in hits[:5]:
-        add(hit.passage, hit.citation, "match", hit.category, share)
+        visible.append(
+            add(hit.segments, hit.citation, "match", hit.category, share, hit.truncated)
+        )
+    seen = {
+        (segment.citation.version_id, segment.citation.provision_path)
+        for group in visible
+        for segment in group
+    }
 
     related: list[tuple[LegalProvision, str]] = []
     unresolved = 0
-    for hit in hits[:3]:
+    for hit, visible_segments in zip(hits[:3], visible[:3], strict=True):
         ver = hit.citation.version_id
         source_rows = [
-            provisions[(ver, path)]
-            for path in hit.source_paths[:30]
-            if (ver, path) in provisions
+            provisions[(ver, segment.citation.provision_path)]
+            for segment in visible_segments[:30]
+            if (ver, segment.citation.provision_path) in provisions
         ]
         anchors = list(
             dict.fromkeys(
@@ -164,7 +209,9 @@ async def contexts(
             unresolved += len(set(anchors) - {row.source_anchor for row in matches})
             related.extend((row, "cross-reference") for row in matches[:4])
 
-        terms = phrases(query + " " + hit.passage)
+        terms = phrases(
+            " ".join([query, *(segment.text for segment in visible_segments)])
+        )
         if terms:
             definitions = (
                 await session.scalars(
@@ -227,9 +274,10 @@ async def contexts(
         key = (row.version_id, row.path)
         if key not in seen:
             seen.add(key)
+            source = citation(row, versions, provisions)
             add(
-                excerpt(row),
-                citation(row, versions, provisions),
+                [SourceSegment(text=excerpt(row), citation=source)],
+                source,
                 relationship,
                 category(row),
                 130,

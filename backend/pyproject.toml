@@ -31,6 +31,7 @@ include = ["judge_api", "judge_api.*"]
 "judge_api.migrations" = ["script.py.mako"]
 "judge_api.legislation" = ["sources.toml"]
 "judge_api.rag" = ["benchmark.json"]
+"judge_api.agents" = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests/unit"]

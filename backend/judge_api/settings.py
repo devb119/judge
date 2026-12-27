@@ -35,3 +35,11 @@ class Settings(BaseSettings):
     rag_openai_dimensions: int = Field(default=1536, ge=1, le=3072)
     rag_mock_dimensions: int = Field(default=256, ge=16, le=1536)
     rag_embedding_batch_size: int = Field(default=32, ge=1, le=64)
+    llm_provider: Literal["mock", "openai"] = "mock"
+    llm_openai_api_key: SecretStr | None = None
+    llm_model: str | None = None
+    llm_reasoning_effort: (
+        Literal["none", "minimal", "low", "medium", "high", "xhigh"] | None
+    ) = None
+    llm_max_output_tokens: int = Field(default=1500, ge=128, le=4000)
+    llm_timeout_seconds: float = Field(default=45, gt=0, le=120)

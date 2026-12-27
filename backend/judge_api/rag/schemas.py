@@ -113,6 +113,12 @@ class Citation(BaseModel):
     warnings: list[str]
 
 
+class SourceSegment(BaseModel):
+    text: str
+    citation: Citation
+    partial: bool = False
+
+
 class RankedPassage(BaseModel):
     chunk_id: UUID | None = None
     passage: str
@@ -120,6 +126,9 @@ class RankedPassage(BaseModel):
     category: str
     citation: Citation
     source_paths: list[str]
+    segments: list[SourceSegment] = Field(default_factory=list)
+    assembled: bool = False
+    truncated: bool = False
     rank: int
     strategy: Mode
     lexical_rank: int | None = None
@@ -135,6 +144,8 @@ class ContextExcerpt(BaseModel):
     relationship: Literal["match", "cross-reference", "definition", "neighbour"]
     category: str
     truncated: bool
+    assembled: bool = False
+    segments: list[SourceSegment] = Field(default_factory=list)
 
 
 class Context(BaseModel):
@@ -143,18 +154,51 @@ class Context(BaseModel):
     excerpts: list[ContextExcerpt] = Field(default_factory=list)
 
 
+class CoverageNotice(BaseModel):
+    code: Literal[
+        "legislation_unavailable",
+        "historical_version_unavailable",
+        "version_unavailable",
+        "ambiguous_version",
+        "ambiguous_reference",
+        "reference_unavailable",
+        "relevance_unconfirmed",
+        "currency_unverified",
+        "index_unavailable",
+    ]
+    message: str
+
+
 class SearchResponse(BaseModel):
     requested_mode: Mode
     actual_mode: Mode
     hits: list[RankedPassage] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     ambiguous: bool = False
+    coverage: list[CoverageNotice] = Field(default_factory=list)
     embedding_provider: str | None = None
     embedding_model: str | None = None
     embedding_dimension: int | None = None
     embedding_configuration: str | None = None
     api_input_tokens: int | None = None
     context: Context
+
+
+class HierarchyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version_id: UUID
+    path: str = Field(min_length=1, max_length=750)
+    after_position: int = Field(default=0, ge=0, le=2_147_483_647)
+    token_offset: int = Field(default=0, ge=0, le=10_000_000)
+    token_budget: int = Field(default=600, ge=20, le=2000)
+    limit: int = Field(default=20, ge=1, le=50)
+
+
+class HierarchyPage(BaseModel):
+    excerpts: list[SourceSegment] = Field(default_factory=list)
+    estimated_tokens: int = 0
+    next_position: int | None = None
+    next_token_offset: int = 0
 
 
 class SpaceStatus(BaseModel):

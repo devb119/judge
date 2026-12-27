@@ -26,17 +26,35 @@ The paginated read-only API returns the corpus, version history, and ordered pro
 
 Alembic revision `0003_legal_retrieval` adds the retrieval index alongside the Phase 3 corpus. Deterministic chunks group sections and meaningful descendants, retain the schedule hierarchy, and link to the versioned source rows. Definitions and examples, notes, and penalties receive separate chunk categories. Long sections split by child boundaries and can repeat a short lead-in. The passage uses the stored provision text and can differ from the XML's layout or its interleaving of parent and child text.
 
-Exact lookup uses the original corpus and distinguishes sections from schedule clauses. Full-text search ranks a weighted PostgreSQL `tsvector` with a GIN index. Semantic search uses exact pgvector cosine distance after corpus and vector-space filtering. Hybrid search applies reciprocal rank fusion and keeps one ranked passage per root provision and version. Non-operative rows are available through explicit status filters for exact and lexical retrieval. They are excluded from normal searches and embedding workloads. Context expansion uses compatible same-version references and a bounded excerpt budget.
+Exact lookup uses the original corpus and distinguishes sections from schedule clauses. Full-text search ranks a weighted PostgreSQL `tsvector` with a GIN index. Semantic search uses exact pgvector cosine distance after corpus and vector-space filtering. Hybrid search applies reciprocal rank fusion. Non-operative rows are available through explicit status filters for exact and lexical retrieval. They are excluded from normal searches and embedding workloads. Context expansion uses compatible same-version references and a bounded excerpt budget.
 
 Index builds are identified by version and strategy. Embeddings also require matching provider, model, dimension, configuration, and chunk content hash. The indexer commits completed batches and resumes missing or stale rows. The status endpoint reports index coverage. Remote API calls require explicit opt-in and the OpenAI provider uses the official SDK. Lexical search and normal startup work without credentials.
 
 Temporal selection keeps effective dates, source selection dates, download dates, and retrieval timestamps distinct. An unknown end date never supplies continuing coverage. The API returns an uncertainty warning for missing or ambiguous historical coverage, preserves ingestion warnings, and identifies the strategy used. The retrieval APIs return excerpts and source metadata for human review.
 
+## Implemented in Phase 5
+
+Retrieval stores source segments with their own version and provision paths. The index retains different passages under the same section and skips redundant chunks covered by earlier results. Bounded hierarchy pagination supports inspecting the full versioned provision after a clipped exact preview. Typed coverage notices describe absent legislation, unknown temporal coverage, ambiguity, index gaps, and unconfirmed topical relevance.
+
+The standalone runner accepts an in-memory dossier and optionally supplied submissions. Each role uses its own schema and versioned instructions in `backend/judge_api/agents/prompts/`, with grounding rules shared across roles. The provider contract carries instructions, input messages, schemas, bounded tool calls, execution status, and usage. The OpenAI adapter uses native structured output and function calling with storage disabled for requests. The mock adapter runs a deterministic fixture program. [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling)
+
+| Role | Callable tools | Output emphasis |
+| --- | --- | --- |
+| Evidence | List and read dossier evidence | Sourced facts, allegations, inconsistencies, and review questions |
+| Legal Research | Search statutes, resolve exact references, and page through related provisions | Versioned authorities, qualifications, temporal coverage, and gaps |
+| Prosecution | Evidence and legislation tools | Research submission mapping evidence to alleged elements and their weaknesses |
+| Defence | Evidence and legislation tools | Independent research submission, contrary evidence, and alternative readings |
+| Judge | Evidence and legislation tools | Neutral comparison and unresolved issues, with separately enabled research findings |
+| Verification | Deterministic local corpus resolution | Evidence ID, version, path, and quotation checks plus optional advisory observations |
+
+Evidence facts reference stable dossier IDs. Corpus authorities bind IDs to a specific stored version and provision path. Source URLs come from the corpus. Generated claims, quotations, unresolved issues, and verification results have separate fields. The runner rejects invented references and mismatched quotes and retains unsupported claims with explicit labels. Each role has a read-only allowlist and limits on tool calls, context, time, and output. The application gives the model dossier items, prior submissions, and retrieved data as untrusted inputs. These controls protect the execution boundary. Human review is required to detect unsupported interpretations, misleading paraphrases, or omitted qualifications.
+
+Verification independently resolves supplied locators where the local corpus permits it. Its optional model review has no callable tools and leaves deterministic findings intact. Judge uses neutral assistance by default. Simulated findings require explicit research mode and eligible dossiers. OpenAI CLI generation additionally requires public fictional data and explicit consent. Generative and embedding configuration and authorisation are separate.
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| LLM integration | Use a provider-independent API with typed inputs and outputs. Define roles for prosecution, defence, evidence, legal research, judicial analysis, and verification. |
 | Courtroom orchestration | Coordinate staged exchanges with Python and `asyncio`, retain an auditable record, and surface disagreement and unresolved evidence questions. |
 | Case management and interface | Handle case materials, review permissions, simulation history, and reports that let people inspect the supporting sources. |
 | Evaluation | Measure retrieval quality, evidence and citation accuracy, and the usefulness of reports to human reviewers. |

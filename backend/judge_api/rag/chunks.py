@@ -7,7 +7,7 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from judge_api.legislation.models import LegalProvision
 
-STRATEGY = "quills-structure-v2"
+STRATEGY = "quills-structure-v3"
 CHUNK_TOKENS = 340
 TOKEN = re.compile(r"\w{1,20}|[^\w\s]", re.UNICODE)
 SUPPLEMENTAL = {"example", "note", "penalty"}
@@ -66,6 +66,7 @@ class Chunk:
     content_sha256: str
     token_count: int
     paths: tuple[str, ...]
+    segments: list[dict]
 
 
 def embedding_text(title: str, heading: str, passage: str) -> str:
@@ -149,8 +150,12 @@ def build_chunks(
             passage = "\n\n".join(text for _, text in pieces)
             paths = tuple(dict.fromkeys([path, *(member for member, _ in pieces)]))
             content = embedding_text(title, heading, passage)
+            segments = [
+                {"path": member, "text": text, "partial": text != excerpt(rows[member])}
+                for member, text in pieces
+            ]
             digest = sha256(
-                json.dumps([content, paths], ensure_ascii=False).encode()
+                json.dumps([content, paths, segments], ensure_ascii=False).encode()
             ).hexdigest()
             category = root.kind if root.kind in SUPPLEMENTAL else "operative"
             if root.status != "present":
@@ -167,6 +172,7 @@ def build_chunks(
                     digest,
                     token_count(content),
                     paths,
+                    segments,
                 )
             )
     return result

@@ -2,7 +2,7 @@
 
 JUDGE is a human-centred judicial decision support research project focused initially on Queensland, Australia. The project will explore how simulated adversarial proceedings and evidence-grounded reports can support human review. Judicial officers retain responsibility for decisions.
 
-Phases 1–4 deliver a React application, a versioned FastAPI service, and a searchable PostgreSQL corpus of structured Queensland legislation. See the [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md) for the implementation and planned work.
+Phases 1–5 deliver a React application, a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, and six standalone research agents. See the [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
 
 ## Local development
 
@@ -96,6 +96,45 @@ For semantic API queries using OpenAI, also set `JUDGE_RAG_PROVIDER=openai` and 
 `POST /api/v1/retrieval/search` accepts a query, mode, document and version filters, `as_of_date`, `top_k`, `candidate_limit`, and `context_budget`. `POST /api/v1/retrieval/lookup` accepts an Act title or ID and a section, clause, source anchor, or hierarchical path. For Criminal Code section 1, pass `schedule: "1"` or `enclosing_act: true` to select the scope. `GET /api/v1/retrieval/status` describes indexed versions, chunks, and embedding coverage. The API is documented under `/docs`.
 
 When a date is supplied, JUDGE requires a source-stated closed interval, the exact reported validity start, or a matching official point-in-time selection date within the known bounds. An unknown end date remains unknown. Without a date, the default is the latest ingested version per Act, with a currency warning. Pass `compare_versions: true` to request results across multiple versions. See the [benchmark report](docs/RETRIEVAL_EVALUATION.md) for observed quality and coverage limitations.
+
+Look for typed `coverage` notices on search and lookup. Ranked matches remain topical candidates. Read the individual `segments` for their versioned source paths, and inspect the `assembled` and `truncated` flags before quoting an excerpt. To read beyond an exact lookup preview, send its version ID and provision path to `POST /api/v1/retrieval/hierarchy`. Pass the returned `next_position` as `after_position` and `next_token_offset` as `token_offset` until `next_position` is null.
+
+For an existing Phase 4 corpus, apply Alembic revision `0004_chunk_provenance` via `upgrade head` and run `build-chunks` again. This rebuilds the derived chunks and keeps the archived legislation and version data. Run `index --provider mock` again if you use the offline vector benchmark.
+
+## Individual research agents
+
+Run from the repository root with the backend virtual environment activated. The checked-in dossier is fictional. Omit `--no-corpus` to use the migrated PostgreSQL corpus and a current chunk index for topical searches.
+
+```sh
+python -m judge_api.agents.cli list
+python -m judge_api.agents.cli run --agent evidence --provider mock --no-corpus --case-file data/case_samples/example.json
+python -m judge_api.agents.cli run --agent legal-research --provider mock --case-file data/case_samples/example.json
+python -m judge_api.agents.cli run --agent prosecution --provider mock --case-file data/case_samples/example.json > prosecution.json
+python -m judge_api.agents.cli run --agent defence --provider mock --case-file data/case_samples/example.json > defence.json
+python -m judge_api.agents.cli run --agent judge --provider mock --case-file data/case_samples/example.json --submission-file prosecution.json --submission-file defence.json
+python -m judge_api.agents.cli run --agent verification --case-file data/case_samples/example.json --submission-file prosecution.json --submission-file defence.json
+```
+
+On Windows PowerShell 5.1, use `| Set-Content -Encoding utf8 prosecution.json` and the equivalent Defence command when saving output for reuse. The CLI accepts a previous run's JSON or a standalone submission contract. Judge runs in neutral assistance mode by default. Use `--mode research` for isolated simulation with a fictional or authorised offline benchmark dossier. Add `--assisted-review --provider mock` to Verification for separate advisory observations.
+
+The deterministic mock exercises the tools and output contracts offline. Legal tools use local exact and lexical retrieval. Remote generation uses the OpenAI Responses API. To opt in for a public fictional dossier, set `JUDGE_LLM_OPENAI_API_KEY` and `JUDGE_LLM_MODEL`, then select `--provider openai --confirm-remote`. The CLI supports `--model` and optional reasoning effort through `JUDGE_LLM_REASONING_EFFORT`. Its time and token budgets are in `.env.example`. The default provider is `mock`. Keep real case material local. Live OpenAI generation and embeddings await authorised verification. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+A mock Evidence run returns the following excerpt from its structured result. The full run also includes execution status, prompt version, usage, tool audit, and checks.
+
+```json
+{
+  "statement": "The register lists the model as signed out at 16:10 and returned at 16:45.",
+  "classification": "documented",
+  "evidence_ids": ["E-001"],
+  "contradicted_by": [],
+  "quote": {
+    "source_id": "E-001",
+    "text": "The register lists the model as signed out at 16:10 and returned at 16:45."
+  }
+}
+```
+
+Verification with valid sources reports `reference_checks` separately from `substantive_status`, which defaults to `unassessed`. A resolved reference establishes provenance. A human reviewer assesses the argument, relevance, completeness, and legal applicability. See [agent contracts and permissions](docs/ARCHITECTURE.md#implemented-in-phase-5).
 
 ## Tests and checks
 

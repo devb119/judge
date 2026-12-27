@@ -6,9 +6,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from judge_api.database import get_db_session
 from judge_api.rag.embeddings import configured_space
+from judge_api.rag.hierarchy import hierarchy
 from judge_api.rag.indexing import index_status
 from judge_api.rag.retrieval import lookup, search
 from judge_api.rag.schemas import (
+    HierarchyPage,
+    HierarchyRequest,
     LookupRequest,
     RetrievalStatus,
     SearchRequest,
@@ -48,3 +51,14 @@ async def status_route(request: Request, session: Session) -> RetrievalStatus:
         )
     except (SQLAlchemyError, OSError) as exc:
         raise HTTPException(503, "Retrieval database unavailable") from exc
+
+
+@router.post("/hierarchy")
+async def hierarchy_route(args: HierarchyRequest, session: Session) -> HierarchyPage:
+    try:
+        page = await hierarchy(session, args)
+    except (SQLAlchemyError, OSError) as exc:
+        raise HTTPException(503, "Retrieval database unavailable") from exc
+    if page is None:
+        raise HTTPException(404, "Versioned provision unavailable")
+    return page

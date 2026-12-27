@@ -1,0 +1,39 @@
+{
+  "case_id": "fictional-riverside-exhibit",
+  "kind": "fictional",
+  "public_research": true,
+  "as_of_date": "2026-12-14",
+  "charges": [
+    {
+      "id": "C-1",
+      "allegation": "The organiser alleges a participant took a display model without permission.",
+      "act": "Criminal Code Act 1899",
+      "section": "391",
+      "schedule": "1"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-001",
+      "kind": "document",
+      "label": "Fictional exhibit register",
+      "source": "Riverside model exhibition, invented sign-out register",
+      "excerpt": "The register lists the model as signed out at 16:10 and returned at 16:45."
+    },
+    {
+      "id": "E-002",
+      "kind": "testimony",
+      "label": "Fictional steward account",
+      "source": "Invented statement from the exhibition steward",
+      "excerpt": "I saw the participant leave carrying the display model and did not hear anyone give permission."
+    }
+  ],
+  "disputed_claims": [
+    {
+      "issue": "Whether the participant had permission to borrow the model.",
+      "supporting": ["E-001"],
+      "contradicting": ["E-002"]
+    }
+  ],
+  "legal_questions": ["Which parts of the supplied statutory provision require human review?"]
+}

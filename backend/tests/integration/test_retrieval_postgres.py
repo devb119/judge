@@ -101,6 +101,17 @@ def test_retrieval_workflow(migrated_database, tmp_path):
     count, old_id, new_id = asyncio.run(seed_and_index())
     prefix = "/api/v1/retrieval"
     with TestClient(create_app(settings)) as client:
+        unrelated = client.post(
+            f"{prefix}/search", json={"query": "retail shop lease condition"}
+        ).json()
+        assert "relevance_unconfirmed" in {
+            notice["code"] for notice in unrelated["coverage"]
+        }
+        outside = client.post(
+            f"{prefix}/search", json={"query": "Retail Shop Leases Act 1994"}
+        ).json()
+        assert not outside["hits"]
+        assert outside["coverage"][0]["code"] == "legislation_unavailable"
         for mode in ("lexical", "semantic", "hybrid"):
             response = client.post(
                 f"{prefix}/search",
@@ -113,6 +124,10 @@ def test_retrieval_workflow(migrated_database, tmp_path):
             assert body["hits"][0]["citation"]["source_anchor"] == "sch.1-sec.1"
             assert body["hits"][0]["citation"]["citation_url"].endswith("#sch.1-sec.1")
             assert body["context"]["estimated_tokens"] <= 70
+            for section in body["context"]["excerpts"]:
+                assert section["passage"] == "\n\n".join(
+                    s["text"] for s in section["segments"]
+                )
             assert body["embedding_provider"] == ("mock" if mode != "lexical" else None)
         ref = {"act": SOURCE.title, "section": "1"}
         matches = client.post(f"{prefix}/lookup", json=ref).json()
@@ -136,6 +151,7 @@ def test_retrieval_workflow(migrated_database, tmp_path):
             f"{prefix}/lookup", json=ref | {"as_of_date": "2024-07-01"}
         ).json()
         assert absent["hits"] == [] and "no verified" in absent["warnings"][0]
+        assert absent["coverage"][0]["code"] == "historical_version_unavailable"
         repealed = client.post(
             f"{prefix}/lookup", json={"anchor": "sec.2", "statuses": ["repealed"]}
         ).json()
@@ -162,7 +178,73 @@ def test_retrieval_workflow(migrated_database, tmp_path):
         result = client.post(
             f"{prefix}/search", json={"query": "first condition", "mode": "semantic"}
         ).json()
-        assert (
-            result["actual_mode"] == "lexical"
-            and "compatible" in result["warnings"][-1]
+        assert result["actual_mode"] == "lexical" and any(
+            "compatible" in warning for warning in result["warnings"]
+        )
+
+
+def test_exact_hierarchy_and_ranked_exceptions(migrated_database, tmp_path):
+    async def seed():
+        engine = create_database_engine(migrated_database)
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        xml = FIXTURE.read_bytes().replace(
+            b"Conditions include", b"Conditions include " + b"qualification " * 710
+        )
+        xml = xml.replace(
+            b"the first condition.",
+            b"the first condition and an exceptional safeguard.",
+        )
+
+        async def retrieve():
+            return Original(
+                xml, SOURCE.xml_url(), datetime.now(UTC), date(2025, 1, 1), "manual"
+            )
+
+        try:
+            imported = await ingest(sessions, tmp_path, SOURCE, retrieve)
+            assert imported["status"] == "published"
+            await build_index(sessions, [], False)
+            return imported["version_id"]
+        finally:
+            await engine.dispose()
+
+    version = asyncio.run(seed())
+    base = "/api/v1/retrieval"
+    with TestClient(create_app(migrated_database)) as client:
+        hit = client.post(f"{base}/lookup", json={"anchor": "sch.1-sec.1"}).json()[
+            "hits"
+        ][0]
+        assert hit["truncated"]
+        path = hit["citation"]["provision_path"]
+        request = {"version_id": version, "path": path, "token_budget": 90}
+        pages = []
+        while request.get("after_position", 0) is not None:
+            data = client.post(f"{base}/hierarchy", json=request).json()
+            assert data["estimated_tokens"] <= 90
+            pages.extend(data["excerpts"])
+            request.update(
+                after_position=data["next_position"],
+                token_offset=data["next_token_offset"],
+            )
+            assert len(pages) < 25
+        assert any("exceptional safeguard" in item["text"] for item in pages)
+        search_result = client.post(
+            f"{base}/search",
+            json={
+                "query": "qualification exceptional safeguard",
+                "mode": "lexical",
+                "top_k": 10,
+            },
+        ).json()
+        same_section = [
+            row
+            for row in search_result["hits"]
+            if row["citation"]["provision_path"] == path
+        ]
+        assert len(same_section) > 1
+        assert any("exceptional safeguard" in row["passage"] for row in same_section)
+        assert any(
+            segment["citation"]["provision_type"] == "paragraph"
+            for row in same_section
+            for segment in row["segments"]
         )

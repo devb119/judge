@@ -18,7 +18,7 @@ python -m judge_api.rag.cli index --provider mock
 python -m judge_api.rag.cli evaluate --provider mock
 ```
 
-For lexical evaluation without embeddings, use `evaluate --provider none`. For an authorised live OpenAI comparison, first index the OpenAI space, then run `evaluate --provider openai --confirm-paid`. [OpenAI embeddings guide](https://developers.openai.com/api/docs/guides/embeddings)
+To evaluate lexical retrieval and exercise fallback without embeddings, use `evaluate --provider none`. For an authorised live OpenAI comparison, first index the OpenAI space, then run `evaluate --provider openai --confirm-paid`. [OpenAI embeddings guide](https://developers.openai.com/api/docs/guides/embeddings)
 
 ## Results on 27 December 2026
 
@@ -38,4 +38,26 @@ The native PostgreSQL 17.12 instance with pgvector 0.8.2 retained all 16,799 sou
 
 All modes preserved the expected ambiguities. The historical-gap, unknown-end-date, unsupported jurisdiction, and explicitly absent Act queries returned no passages with coverage warnings. The unscoped retail-lease question returned unrelated passages in every mode. Lexical search missed the expected Evidence Act definition of *document* and the Justices Act definition of *audio link facilities* in its top 10. This benchmark measures retrieval and citation traceability. The mock results exercise the vector and fusion pipelines. Live semantic quality remains unmeasured.
 
-The OpenAI dry run reported 5,362 pending embeddings and 533,973 estimated input tokens. The SDK adapter was tested with a stubbed response. No authorised API key was available, so actual OpenAI usage and charges were zero. For Phase 5, keep retrieval results and warnings visible in agent context, verify the live embedding configuration, and repeat the benchmark before relying on semantic ranking.
+The OpenAI dry run reported 5,362 pending embeddings and 533,973 estimated input tokens. The SDK adapter was tested with a stubbed response. No authorised API key was available, so actual OpenAI usage and charges were zero.
+
+## Phase 5 regression results
+
+The same four imported versions were used to rebuild 5,742 chunks with strategy `quills-structure-v3` and index 5,362 mock embeddings. The 28-query benchmark now classifies exact references, lexical execution and fallback, and provider-specific vector execution. Four fallbacks per vector run occurred on historical or legislation coverage gaps. Fallback-only results are excluded from the requested vector scores. The ranked-only table also excludes exact lookups.
+
+| Requested mode | Exact | Ranked in requested mode | Lexical fallback | Scored cases | Recall@5 | Recall@10 | MRR@10 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 9 | 19 | 0 | 23 | 0.8478 | 0.9130 | 0.6961 |
+| Semantic with mock vectors | 9 | 15 | 4 | 23 | 0.6522 | 0.6957 | 0.5913 |
+| Hybrid with mock vectors | 9 | 15 | 4 | 23 | 0.8261 | 0.8478 | 0.7232 |
+
+| Ranked-only subset (14 scored queries) | Recall@5 | Recall@10 | MRR@10 |
+| --- | ---: | ---: | ---: |
+| Lexical | 0.7500 | 0.8571 | 0.5008 |
+| Semantic with mock vectors | 0.4286 | 0.5000 | 0.3286 |
+| Hybrid with mock vectors | 0.7143 | 0.7500 | 0.5452 |
+
+Each mode matched all 161 checked citations and returned zero wrong-version hits. The report checks the source identity of citations. It leaves substantive applicability to human review. The two historical gaps and two legislation gaps returned zero hits with typed notices. The unscoped retail-lease query returned ten ranked candidates per mode, flagged `relevance_unconfirmed`. Without a validated relevance classifier, agents treat such passages as candidates and abstain on unsupported legal questions.
+
+The no-vector run recorded nine exact lookups and 19 lexical fallbacks for each requested vector mode. The ranked-only vector scores were null.
+
+Live OpenAI embedding and generative verification remain pending explicit authorisation. The Phase 5 dry run still estimated 533,973 input tokens across 5,362 pending OpenAI embeddings. The Phase 5 checks used no paid API requests, consumed zero live tokens, and incurred zero provider charges.
