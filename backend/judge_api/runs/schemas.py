@@ -122,6 +122,15 @@ class RunPage(Contract):
     offset: int
 
 
+class Overview(Contract):
+    """Exact counts across all cases and runs, for the research dashboard."""
+
+    cases_by_status: dict[str, int]
+    cases_by_classification: dict[str, int]
+    runs_by_status: dict[str, int]
+    reports: int
+
+
 class RunFilters(Contract):
     case_id: UUID | None = None
     status: RunStatus | None = None

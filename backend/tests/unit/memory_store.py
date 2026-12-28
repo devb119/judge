@@ -61,6 +61,7 @@ from judge_api.runs.schemas import (
     ACTIVE_STATUSES,
     ExecutionDetail,
     ExecutionSummary,
+    Overview,
     ReportEnvelope,
     RunDetail,
     RunPage,
@@ -548,6 +549,26 @@ class MemoryStore:
             self.t.executions[new.id] = {}
             self.t.submissions[new.id] = {}
             return self.run_detail(new.id), True
+
+    async def overview(self) -> Overview:
+        self.check()
+        from collections import Counter
+
+        from judge_api.persistence.models import (
+            CASE_CLASSIFICATIONS,
+            CASE_STATUSES,
+            RUN_STATUSES,
+        )
+
+        cases = Counter(c["status"] for c in self.t.cases.values())
+        classes = Counter(c["classification"] for c in self.t.cases.values())
+        runs = Counter(r["status"] for r in self.t.runs.values())
+        return Overview(
+            cases_by_status={s: cases[s] for s in CASE_STATUSES},
+            cases_by_classification={c: classes[c] for c in CASE_CLASSIFICATIONS},
+            runs_by_status={s: runs[s] for s in RUN_STATUSES},
+            reports=len(self.t.reports),
+        )
 
     async def list_runs(self, filters, limit: int, offset: int) -> RunPage:
         self.check()

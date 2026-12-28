@@ -1,41 +1,122 @@
 ﻿@import 'tailwindcss';
 
+/*
+ * JUDGE research workspace theme: navy and slate on light neutrals.
+ * Role accents identify agents only; they never imply that a party is right.
+ * Contrast: ink on canvas 14.7:1, muted on canvas 5.9:1, white on navy 12.6:1.
+ */
 @theme {
-  --color-paper: #f8f6f0;
-  --color-panel: #fdfcf8;
-  --color-ink: #172b36;
-  --color-muted: #475862;
-  --color-accent: #3b6355;
-  --color-rule: #d7d9ce;
-  --font-display: Georgia, Cambria, 'Times New Roman', serif;
+  --color-canvas: #f6f7f9;
+  --color-panel: #ffffff;
+  --color-sunken: #eef1f5;
+  --color-ink: #0f1c2e;
+  --color-muted: #4a5668;
+  --color-subtle: #677386;
+  --color-rule: #d8dee7;
+  --color-rule-strong: #b9c3d0;
+  --color-navy: #1b2f4e;
+  --color-navy-strong: #12223b;
+  --color-accent: #2c4f86;
+  --color-focus: #2d6cdf;
+
+  --color-ok: #1f6b4a;
+  --color-ok-soft: #e4f2ea;
+  --color-info: #1d4f91;
+  --color-info-soft: #e5eef9;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #fbf1dc;
+  --color-danger: #a12f2f;
+  --color-danger-soft: #f9e5e4;
+  --color-neutral-soft: #eceff3;
+
+  --color-role-judge: #24395c;
+  --color-role-prosecution: #8f4a1f;
+  --color-role-defence: #2f5f8f;
+  --color-role-evidence: #1f6b6b;
+  --color-role-legal: #47458f;
+  --color-role-verification: #5b4a7d;
+
+  --font-sans:
+    'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, Cambria, 'Times New Roman', serif;
+  --font-mono:
+    'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Consolas,
+    monospace;
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+
   body {
-    @apply bg-paper text-ink antialiased;
+    @apply bg-canvas text-ink antialiased;
+    font-feature-settings: 'tnum' 1;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
-    outline-offset: 4px;
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  dialog::backdrop {
+    background: rgb(15 28 46 / 0.45);
   }
 }
 
 @layer components {
-  .page-width {
-    @apply mx-auto w-full max-w-6xl px-6 sm:px-10;
+  .skip-link {
+    @apply sr-only rounded bg-navy px-3 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50;
   }
 
-  .connection::before {
-    content: '';
-    @apply size-2.5 shrink-0 rounded-full bg-current;
+  .card {
+    @apply rounded-lg border border-rule bg-panel;
   }
 
-  .connection[data-state='connected'] {
-    color: var(--color-accent);
+  .field-input {
+    @apply w-full rounded-md border border-rule-strong bg-panel px-2.5 py-1.5 text-sm text-ink placeholder:text-subtle disabled:bg-sunken disabled:text-subtle aria-invalid:border-danger;
   }
 
-  .connection[data-state='unavailable'] {
-    color: #9b4335;
+  .mono {
+    @apply font-mono text-[0.8125rem];
+  }
+
+  .indeterminate {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--color-accent) 50%,
+      transparent 100%
+    );
+    background-size: 40% 100%;
+    background-repeat: no-repeat;
+    animation: indeterminate 1.6s ease-in-out infinite;
+  }
+
+  @keyframes indeterminate {
+    from {
+      background-position: -40% 0;
+    }
+    to {
+      background-position: 140% 0;
+    }
   }
 }

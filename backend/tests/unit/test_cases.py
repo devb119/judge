@@ -457,16 +457,22 @@ def test_request_body_limit(api):
 
 def test_case_endpoints_are_local_only():
     with client(workflow_worker_enabled=False, environment="development") as api:
-        remote = TestClient(api.app_ref, client=("203.0.113.9", 4000))
+        remote = TestClient(
+            api.app_ref, client=("203.0.113.9", 4000), base_url="http://localhost"
+        )
         assert remote.get(f"{API}/cases").status_code == 403
-        loopback = TestClient(api.app_ref, client=("127.0.0.1", 4000))
+        loopback = TestClient(
+            api.app_ref, client=("127.0.0.1", 4000), base_url="http://localhost"
+        )
         assert loopback.get(f"{API}/cases").status_code == 200
         assert remote.get(f"{API}/health").status_code == 200
     token = "t" * 32
     with client(
         workflow_worker_enabled=False, environment="development", execution_token=token
     ) as api:
-        remote = TestClient(api.app_ref, client=("203.0.113.9", 4000))
+        remote = TestClient(
+            api.app_ref, client=("203.0.113.9", 4000), base_url="http://localhost"
+        )
         assert remote.get(f"{API}/cases").status_code == 401
         allowed = remote.get(f"{API}/cases", headers={"X-Judge-Execution-Token": token})
         assert allowed.status_code == 200

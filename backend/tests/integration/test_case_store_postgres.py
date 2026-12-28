@@ -138,6 +138,24 @@ def test_migration_round_trip(fresh_database, alembic_config):
     command.downgrade(alembic_config, "0004_chunk_provenance")
     command.upgrade(alembic_config, "head")
 
+    async def status_width():
+        engine = create_database_engine(fresh_database)
+        try:
+            async with engine.connect() as connection:
+                return await connection.scalar(
+                    text(
+                        "SELECT character_maximum_length "
+                        "FROM information_schema.columns "
+                        "WHERE table_name = 'workflow_runs' "
+                        "AND column_name = 'status'"
+                    )
+                )
+        finally:
+            await engine.dispose()
+
+    # 0006: every run status, including completed_with_limitations, must fit.
+    assert asyncio.run(status_width()) >= len("completed_with_limitations")
+
 
 def test_revisions_are_serialised_and_immutable(migrated_database):
     async def scenario():
@@ -415,6 +433,6 @@ def test_api_workflow_end_to_end(migrated_database, tmp_path):
         deleted = api.delete(
             f"{api_root}/cases/{case['id']}", params={"delete_runs": "true"}
         )
-        assert deleted.status_code == 200
+        assert deleted.status_code == 200, deleted.text
         assert deleted.json()["deleted_runs"] == 1
         assert api.get(f"{api_root}/runs/{run_id}").status_code == 404

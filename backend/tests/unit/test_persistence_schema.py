@@ -22,6 +22,9 @@ from judge_api.settings import Settings
 MIGRATION = importlib.import_module(
     "judge_api.migrations.versions.0005_case_management"
 )
+WIDENING = importlib.import_module(
+    "judge_api.migrations.versions.0006_run_status_width"
+)
 TABLES = (
     "cases",
     "case_revisions",
@@ -52,8 +55,27 @@ def compiled() -> list[str]:
     return [normalise(s) for s in statements]
 
 
+def as_of_0005(statements: list[str]) -> list[str]:
+    """Undo later column widenings so the frozen 0005 DDL can be compared."""
+    result = []
+    for statement in statements:
+        for table, column, old, new in WIDENING.WIDENED:
+            if statement.startswith(f"CREATE TABLE {table} ("):
+                statement = statement.replace(
+                    f" {column} VARCHAR({new}) ", f" {column} VARCHAR({old}) ", 1
+                )
+        result.append(statement)
+    return result
+
+
 def test_migration_ddl_matches_models():
-    assert [normalise(s) for s in MIGRATION.TABLES] == compiled()
+    assert [normalise(s) for s in MIGRATION.TABLES] == as_of_0005(compiled())
+
+
+def test_widening_migration_matches_models():
+    for table, column, old, new in WIDENING.WIDENED:
+        assert LegalBase.metadata.tables[table].c[column].type.length == new
+        assert new > old
 
 
 def test_historical_tables_have_immutability_triggers():
@@ -87,12 +109,14 @@ def test_offline_migration_sql_compiles():
         output_buffer=buffer,
         attributes={"settings": Settings(environment="test")},
     )
-    command.upgrade(config, "0004_chunk_provenance:0005_case_management", sql=True)
+    command.upgrade(config, "0004_chunk_provenance:head", sql=True)
     sql = buffer.getvalue()
     for name in TABLES:
         assert f"CREATE TABLE {name}" in sql
     assert "CREATE TRIGGER trg_workflow_runs_update" in sql
     assert "uq_workflow_run_idempotency" in sql
+    assert "ALTER TABLE workflow_runs ALTER COLUMN status TYPE VARCHAR(32)" in sql
     buffer.truncate(0)
-    command.downgrade(config, "0005_case_management:0004_chunk_provenance", sql=True)
+    command.downgrade(config, "head:0004_chunk_provenance", sql=True)
+    assert "VARCHAR(24)" in buffer.getvalue()
     assert "DROP TABLE cases" in buffer.getvalue()

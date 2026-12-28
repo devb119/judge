@@ -15,6 +15,7 @@ import socket
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from time import monotonic
 from uuid import UUID, uuid4
 
@@ -104,6 +105,8 @@ class WorkflowManager:
         self.loop_task: asyncio.Task | None = None
         self.wake_event = asyncio.Event()
         self.failures = 0
+        # Wall-clock time of the last loop pass that reached the database.
+        self.last_poll_at: datetime | None = None
 
     # Lifecycle
 
@@ -176,6 +179,7 @@ class WorkflowManager:
                         break
                     self.launch(claim)
                 self.failures = 0
+                self.last_poll_at = datetime.now(UTC)
             except asyncio.CancelledError:
                 raise
             except Unavailable:

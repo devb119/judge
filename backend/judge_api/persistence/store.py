@@ -35,6 +35,7 @@ from judge_api.runs.schemas import (
     CancelOutcome,
     ExecutionDetail,
     ExecutionSummary,
+    Overview,
     ReportEnvelope,
     RunDetail,
     RunFilters,
@@ -164,6 +165,8 @@ class Store(Protocol):
     async def get_evidence(
         self, case_id: UUID, revision_id: UUID, evidence_id: str
     ) -> EvidenceRecord: ...
+
+    async def overview(self) -> Overview: ...
 
     # Runs
     async def corpus_versions(self) -> list[dict]: ...

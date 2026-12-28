@@ -53,6 +53,9 @@ from judge_api.orchestration.schemas import (
     WorkflowEvent,
 )
 from judge_api.persistence.models import (
+    CASE_CLASSIFICATIONS,
+    CASE_STATUSES,
+    RUN_STATUSES,
     AgentExecutionRecord,
     Case,
     CaseRevision,
@@ -86,6 +89,7 @@ from judge_api.runs.schemas import (
     CancelOutcome,
     ExecutionDetail,
     ExecutionSummary,
+    Overview,
     ReportEnvelope,
     RunDetail,
     RunFilters,
@@ -651,6 +655,12 @@ class PostgresStore:
             if active:
                 raise Conflict("active_runs", "The case has active runs.")
             revisions = case.revision_count
+            # Delete runs (and, by cascade, their records and reports) before the
+            # case. A single cascading DELETE on cases can check the NO ACTION
+            # report -> revision key before the run cascade removes the reports.
+            await session.execute(
+                delete(WorkflowRun).where(WorkflowRun.case_id == case_id)
+            )
             await session.execute(delete(Case).where(Case.id == case_id))
             return CaseDeletion(
                 case_id=case_id, deleted_revisions=revisions, deleted_runs=runs
@@ -916,6 +926,31 @@ class PostgresStore:
                 data["estimated_cost_usd"] = float(cost) if cost is not None else None
                 items.append(RunSummary(**data))
             return RunPage(items=items, total=total, limit=limit, offset=offset)
+
+    @unit
+    async def overview(self) -> Overview:
+        async with self.sessions() as session:
+
+            async def counts(column) -> dict[str, int]:
+                rows = await session.execute(
+                    select(column, func.count()).group_by(column)
+                )
+                return {key: count for key, count in rows.all()}
+
+            cases = await counts(Case.status)
+            classes = await counts(Case.classification)
+            runs = await counts(WorkflowRun.status)
+            reports = await session.scalar(
+                select(func.count()).select_from(WorkflowReportRecord)
+            )
+        return Overview(
+            cases_by_status={s: cases.get(s, 0) for s in CASE_STATUSES},
+            cases_by_classification={
+                c: classes.get(c, 0) for c in CASE_CLASSIFICATIONS
+            },
+            runs_by_status={s: runs.get(s, 0) for s in RUN_STATUSES},
+            reports=reports or 0,
+        )
 
     @unit
     async def get_run(self, run_id: UUID) -> RunDetail:

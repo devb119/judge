@@ -14,7 +14,7 @@ from judge_api.agents.tools import DatabaseCorpus
 from judge_api.api import API_VERSION, PURPOSE, router
 from judge_api.cases.api import router as cases_router
 from judge_api.database import create_database_engine
-from judge_api.http import BodyLimitMiddleware, install_error_handlers
+from judge_api.http import TOKEN_HEADER, BodyLimitMiddleware, install_error_handlers
 from judge_api.legislation.api import router as legislation_router
 from judge_api.persistence.postgres import PostgresStore
 from judge_api.persistence.store import Store
@@ -23,6 +23,7 @@ from judge_api.runs.api import router as runs_router
 from judge_api.runs.capabilities import router as config_router
 from judge_api.runs.manager import RunNotifier, WorkflowManager
 from judge_api.settings import Settings
+from judge_api.system import router as system_router
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +93,22 @@ def create_app(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-        allow_headers=["Content-Type", "Idempotency-Key", "Last-Event-ID"],
-        expose_headers=["Location", "Idempotent-Replayed", "X-Report-SHA256"],
+        allow_headers=[
+            "Accept",
+            "Content-Type",
+            "Idempotency-Key",
+            "Last-Event-ID",
+            TOKEN_HEADER,
+        ],
+        expose_headers=[
+            "Location",
+            "Idempotent-Replayed",
+            "X-Report-SHA256",
+            "Retry-After",
+            "Content-Disposition",
+        ],
+        allow_credentials=False,
+        max_age=600,
     )
     install_error_handlers(app)
     app.include_router(router)
@@ -103,4 +118,5 @@ def create_app(
     app.include_router(cases_router, prefix=prefix)
     app.include_router(runs_router, prefix=prefix)
     app.include_router(config_router, prefix=prefix)
+    app.include_router(system_router, prefix=prefix)
     return app

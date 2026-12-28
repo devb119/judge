@@ -34,6 +34,7 @@ from judge_api.runs.schemas import (
     EventPage,
     ExecutionDetail,
     ExecutionSummary,
+    Overview,
     ReportEnvelope,
     RunCreate,
     RunDetail,
@@ -191,6 +192,12 @@ async def list_case_runs(
         created_to=created_to,
     )
     return await store.list_runs(filters, page_limit(request, limit), offset)
+
+
+@router.get("/overview", tags=["Workflow runs"])
+async def overview(store: StoreDep) -> Overview:
+    """Exact case, run and report counts for the dashboard (no records)."""
+    return await store.overview()
 
 
 @router.get("/runs")

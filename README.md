@@ -2,7 +2,7 @@
 
 JUDGE is a human-centred judicial decision support research project focused initially on Queensland, Australia. The project will explore how simulated adversarial proceedings and evidence-grounded reports can support human review. Judicial officers retain responsibility for decisions.
 
-Phases 1–7 deliver a React application, a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, six standalone research agents, a bounded multi-agent courtroom workflow, and persistent case management with a background workflow execution API. See the [architecture](docs/ARCHITECTURE.md), [courtroom workflow](docs/COURTROOM_WORKFLOW.md), [case management](docs/CASE_MANAGEMENT.md), [API reference](docs/API.md) and [roadmap](docs/ROADMAP.md).
+Phases 1–8 deliver a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, six standalone research agents, a bounded multi-agent courtroom workflow, persistent case management with a background workflow execution API, and a React research workspace over that API. See the [architecture](docs/ARCHITECTURE.md), [frontend](docs/FRONTEND.md), [courtroom workflow](docs/COURTROOM_WORKFLOW.md), [case management](docs/CASE_MANAGEMENT.md), [API reference](docs/API.md) and [roadmap](docs/ROADMAP.md).
 
 ## Local development
 
@@ -41,9 +41,9 @@ python -m uvicorn judge_api.main:create_app --factory --reload --reload-dir back
 npm --prefix frontend run dev
 ```
 
-Open [the app](http://localhost:5173). System status should show **Backend connected**. The backend serves [health](http://127.0.0.1:8000/api/v1/health), [readiness](http://127.0.0.1:8000/api/v1/ready), [service info](http://127.0.0.1:8000/api/v1/info), and [OpenAPI documentation](http://127.0.0.1:8000/docs). Health reports `{"status":"ok"}` when the process can serve requests, including during database outages. Readiness reports HTTP 200 with `{"status":"ready"}` when PostgreSQL is reachable, the current migration heads match the application, and pgvector is installed. Otherwise it reports HTTP 503 with `{"status":"unavailable"}`. The frontend status uses the liveness endpoint.
+Open [the app](http://127.0.0.1:5173). The header shows the system status from `GET /api/v1/system/status`: **Operational** only when the API, PostgreSQL, migrations, pgvector, corpus, retrieval, worker and provider checks all pass, **Degraded** or **Unavailable** otherwise. A responding liveness endpoint alone is not reported as operational. To explore without a backend, run `npm --prefix frontend run dev:demo` for Demo Mode, which replays recorded mock-provider runs in the browser. The backend serves [health](http://127.0.0.1:8000/api/v1/health), [readiness](http://127.0.0.1:8000/api/v1/ready), [service info](http://127.0.0.1:8000/api/v1/info), and [OpenAPI documentation](http://127.0.0.1:8000/docs). Health reports `{"status":"ok"}` when the process can serve requests, including during database outages. Readiness reports HTTP 200 with `{"status":"ready"}` when PostgreSQL is reachable, the current migration heads match the application, and pgvector is installed. Otherwise it reports HTTP 503 with `{"status":"unavailable"}`.
 
-The browser defaults to `/api/v1`, and Vite proxies `/api` to `JUDGE_DEV_API_TARGET` (default `http://127.0.0.1:8000`). For a separately hosted API, set `VITE_API_BASE_URL` to its absolute base URL ending in `/api/v1`, and set `JUDGE_CORS_ORIGINS` to a JSON array containing the frontend origins. Vite exposes `VITE_` variables to the browser at build time. If serving the production bundle with the relative base URL, route `/api` to the backend at the frontend's host. Restart the dev servers after editing `.env`.
+The browser defaults to `/api/v1`, and Vite proxies `/api` to `JUDGE_DEV_API_TARGET` (default `http://127.0.0.1:8000`). The development server binds to `127.0.0.1`; `JUDGE_DEV_HOST` changes that, but exposing it also exposes the local-only API. For a separately hosted API, set `VITE_API_BASE_URL` to its absolute base URL ending in `/api/v1`, and set `JUDGE_CORS_ORIGINS` to a JSON array containing the frontend origins. Vite exposes `VITE_` variables to the browser at build time. If serving the production bundle with the relative base URL, route `/api` to the backend at the frontend's host. Restart the dev servers after editing `.env`.
 
 ## Queensland legislation
 
@@ -165,19 +165,27 @@ Cases are `fictional` by default. Revisions are immutable, fingerprinted by the 
 
 By default the case and run endpoints accept only loopback clients, and runs use the mock provider. Remote generation and remote embedding each need a server setting, `JUDGE_EXECUTION_TOKEN` sent as `X-Judge-Execution-Token`, per-run consent and a `public-research` fictional case. Real cases are limited to single-agent assistance with the mock provider. The `JUDGE_WORKFLOW_*`, `JUDGE_EXECUTION_*`, `JUDGE_CASES_ALLOW_DELETION`, `JUDGE_SSE_*` and limit settings are listed in `.env.example`. This is not an authenticated multi-user deployment. See [case management](docs/CASE_MANAGEMENT.md) for the data model, lifecycle, recovery and reproducibility levels, and the [API reference](docs/API.md) for endpoints, errors, idempotency and the SSE protocol.
 
+## Research workspace
+
+The frontend covers the Phase 7 API: cases with fictional samples and JSON import, an evidence workspace and dossier editor that save immutable revisions, run configuration with consent and policy checks, a live courtroom driven by the SSE stream, submission, evidence and authority inspectors, deliberation and verification views, run history with cancel and rerun, stored reports with exports, run comparison, a legal library and a settings page. Connected Mode uses the real API and shows explicit unavailable states. Demo Mode is selected explicitly and labelled on every page. See the [frontend guide](docs/FRONTEND.md) for modes, routes, the event stream, safeguards, the access boundary and tests.
+
 ## Tests and checks
 
 The following checks run without PostgreSQL. Backend unit tests exercise the case and run API through an in-memory store double in `backend/tests/unit/memory_store.py`, which is test-only.
 
 ```sh
 npm --prefix frontend run test
+npm --prefix frontend run typecheck
 npm --prefix frontend run lint
 npm --prefix frontend run format:check
 npm --prefix frontend run build
+npm --prefix frontend run test:e2e
 python -m pytest backend/tests/unit
 python -m ruff check backend
 python -m ruff format --check backend
 ```
+
+`test:e2e` runs the Playwright smoke test and journeys 1–13 against the Demo Mode build in the installed Chrome (`JUDGE_E2E_CHANNEL` selects another browser). It exercises the interface with recorded data and is not a database test. With PostgreSQL migrated and the backend running on `127.0.0.1:8000`, `npm --prefix frontend run test:e2e:connected` completes a mock-provider run through the real API and writes it to the configured database.
 
 For database integration tests, start the Compose database with the same `.env` settings and run the integration suite from the activated host virtual environment.
 

@@ -1,22 +1,23 @@
-# JUDGE API reference (Phase 7)
+# JUDGE API reference (Phases 7 and 8)
 
 All routes are versioned under `/api/v1`. The generated OpenAPI schema at `/openapi.json` (interactive docs at `/docs`) is the authoritative contract. This guide explains the behaviour behind it. For the data model and lifecycle, see [case management](CASE_MANAGEMENT.md).
 
 ## Conventions
 
 - **Format.** JSON request and response bodies with typed Pydantic contracts. Unknown fields are rejected with `422`. Timestamps are ISO 8601 in UTC.
-- **Access.** `/cases`, `/runs` and their sub-resources accept loopback clients by default (`JUDGE_EXECUTION_ALLOWED_NETWORKS`), or a request carrying `X-Judge-Execution-Token`. Otherwise they return `403`, or `401` when a token is configured. `/config`, health, readiness, info, legislation and retrieval endpoints are unchanged.
+- **Access.** `/cases`, `/runs`, `/overview` and their sub-resources accept loopback clients by default (`JUDGE_EXECUTION_ALLOWED_NETWORKS`), or a request carrying `X-Judge-Execution-Token`. Every address in `X-Forwarded-For` and `Forwarded` must also be allowed, so forwarded headers cannot widen access. The `Host` header must be in `JUDGE_EXECUTION_ALLOWED_HOSTS` (`host_not_allowed`), and a state-changing request with an `Origin` outside `JUDGE_CORS_ORIGINS` is refused (`origin_not_allowed`). Otherwise these endpoints return `403 local_only`, or `401 token_required` when a token is configured. `/config`, `/system/status`, health, readiness, info, legislation and retrieval endpoints are not restricted.
+- **CORS.** Only the origins in `JUDGE_CORS_ORIGINS` are allowed, without credentials. Allowed request headers include `Content-Type`, `Idempotency-Key`, `Last-Event-ID` and `X-Judge-Execution-Token`. Exposed response headers include `Location`, `Retry-After` and `X-Report-SHA256`.
 - **Limits.** Bodies are limited to `JUDGE_MAX_REQUEST_BYTES` (1 MiB by default). Larger bodies return `413` with `{"code": "too_large"}`.
 - **Pagination.** `limit` (1–500, further capped by `JUDGE_API_PAGE_LIMIT`) and `offset`. Lists are ordered newest first by `(created_at, id)`. Pages return `items`, `total`, `limit` and `offset`. List endpoints return summaries only.
-- **Errors.** Error bodies are `{"detail": "...", "code": "..."}`. Conflicts add `context`.
+- **Errors.** Error bodies are `{"detail": "...", "code": "..."}`. Conflicts add `context`, for example `context.current_revision_id` for `stale_revision`. Validation errors (`validation_error`) name the invalid fields but never echo submitted values. Unexpected failures return `500 internal_error` without details.
 
 | Status | Codes | Meaning |
 | --- | --- | --- |
-| 401 / 403 | `execution_denied`, access errors | Missing token, network not allowed, or execution not permitted |
+| 401 / 403 | `token_required`, `local_only`, `host_not_allowed`, `origin_not_allowed`, `execution_denied`, `deletion_disabled` | Missing token, client, host or origin not allowed, execution not permitted, or case deletion disabled |
 | 404 | `not_found` | Unknown ID, or an ID that belongs to a different case or run |
 | 409 | `stale_revision`, `revision_sequence`, `version_conflict`, `idempotency_conflict`, `duplicate_active_run`, `active_runs`, `case_archived`, `classification_fixed`, `research_use_conflict`, `runs_exist`, `not_archived`, `not_eligible`, `case_changed`, `constraint_violation` | State conflicts |
 | 413 | `too_large` | Request body too large |
-| 422 | `revision_rejected`, validation | Invalid input, or a dossier that does not match the case |
+| 422 | `revision_rejected`, `validation_error` | Invalid input, or a dossier that does not match the case |
 | 429 | `capacity_exceeded` | Workflow queue full (`Retry-After` is set) |
 | 503 | `unavailable`, `execution_denied` | Database unavailable, execution disabled or provider not configured |
 
@@ -95,6 +96,8 @@ Every revision response includes `Location`. Fingerprints are computed by the se
 | --- | --- |
 | `GET /config/workflow-profiles` | Profiles with stages, a description, whether they are adversarial, whether real cases may use them, and which is the default. |
 | `GET /config/providers` | `mock` and `openai`: whether each is remote, configured and enabled, whether it needs the token, and its default model. Never keys. |
+| `GET /system/status` | Overall `operational`, `degraded` or `unavailable`, with a status, summary and non-secret details for each component: api, database, migrations, pgvector, corpus, retrieval, worker, generation and embedding. It returns 200 whenever the API process can answer, with the overall status in the body. It never includes credentials or connection details. |
+| `GET /overview` | Dashboard counts of cases by status and classification and runs by status, plus reports stored (access-restricted like `/cases`). |
 | `GET /config/capabilities` | Disclaimer, corpus note, modes, classifications and research uses, permissions, worker state and limits, budget defaults and maximums, dossier limits, SSE settings and the access boundary. |
 
 ## Server-Sent Events
@@ -202,16 +205,15 @@ In this example run the 12 agent executions were evidence, legal research, prose
 
 ## Browser use (Phase 8)
 
+The workspace in `frontend/` reads the stream with `fetch` instead of `EventSource`, so it can send `Last-Event-ID` and, when needed, the execution token as a header. It honours `retry`, handles the `end` and `error` events and heartbeat comments, discards repeated sequences, and fills any gap from `GET /runs/{id}/events?after=`. A minimal equivalent:
+
 ```ts
-const source = new EventSource(`/api/v1/runs/${runId}/stream`);
-const seen = new Set<number>();
-source.onmessage = (message) => {
-  const sequence = Number(message.lastEventId);
-  if (seen.has(sequence)) return;          // at-least-once delivery
-  seen.add(sequence);
-  render(JSON.parse(message.data));
-};
-source.addEventListener("end", () => source.close());
+const response = await fetch(`/api/v1/runs/${runId}/stream`, {
+  headers: { Accept: "text/event-stream", "Last-Event-ID": String(lastSeen) },
+  signal: controller.signal,
+});
+// Parse `id:`, `event:`, `data:` and `retry:` lines; dispatch on blank lines.
+// Skip sequences already seen (delivery is at least once); stop on `event: end`.
 ```
 
-Through the Vite proxy the backend sees a loopback client, so the local-only boundary admits the browser. Do not put the execution token in browser code or `VITE_` variables.
+Through the Vite proxy the backend sees a loopback client, so the local-only boundary admits the browser. Never put the execution token in a URL, browser storage, code or `VITE_` variables. See the [frontend guide](FRONTEND.md).

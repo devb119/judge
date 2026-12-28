@@ -68,4 +68,7 @@ def test_readiness_on_connection_failure(fresh_database: Settings) -> None:
         assert client.get("/api/v1/health").json() == {"status": "ok"}
         unavailable = client.get("/api/v1/retrieval/status")
         assert unavailable.status_code == 503
-        assert unavailable.json() == {"detail": "Retrieval database unavailable"}
+        assert unavailable.json() == {
+            "detail": "Retrieval database unavailable",
+            "code": "unavailable",
+        }

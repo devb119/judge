@@ -83,6 +83,12 @@ class Settings(BaseSettings):
     execution_allowed_networks: list[str] = Field(
         default_factory=lambda: ["127.0.0.0/8", "::1/128"], max_length=20
     )
+    # Host names accepted on case and run endpoints (DNS-rebinding defence).
+    # "backend" is the Compose service name used by the frontend container.
+    execution_allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["localhost", "127.0.0.1", "::1", "backend"],
+        max_length=20,
+    )
     cases_allow_deletion: bool = False
     # API limits.
     api_page_limit: int = Field(default=100, ge=10, le=500)

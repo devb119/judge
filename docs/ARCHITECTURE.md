@@ -71,11 +71,22 @@ Phase 7 first fixed Phase 6 defects that persistence would have exposed. An unex
 - **Runs (`runs/`).** A run stores an immutable configuration snapshot without credentials, a reproducibility manifest and a request digest for idempotency. `WorkflowManager` claims queued runs with `FOR UPDATE SKIP LOCKED` under a renewable lease. It persists events, executions and submissions in batched transactions, and it applies cancellation cooperatively. On restart it marks stale runs `interrupted` and never repeats them. Shutdown waits a grace period, then interrupts.
 - **API.** REST endpoints for cases, revisions, evidence, runs, records, events, reports, exports and configuration, plus an SSE stream with Last-Event-ID replay. Access is limited to loopback clients or an execution token. Remote providers always need the token and server-side enablement. See [case management](CASE_MANAGEMENT.md) and the [API reference](API.md).
 
+## Implemented in Phase 8
+
+Phase 8 hardened the backend for browser clients and added the research workspace.
+
+- **Backend hardening.** CORS lists explicit origins, allows the `Content-Type`, `Idempotency-Key`, `Last-Event-ID` and `X-Judge-Execution-Token` headers, exposes `Location`, `Retry-After` and the report hash headers, and does not allow credentials. Case and run endpoints check every forwarded client against the allowed networks, the `Host` header against `JUDGE_EXECUTION_ALLOWED_HOSTS` (a DNS-rebinding defence), and the `Origin` of state-changing requests. Every error body carries a machine-readable `code`. Validation errors never echo submitted values. Unexpected errors return `internal_error` without details. `GET /system/status` reports the API, database, migrations, pgvector, corpus, retrieval, worker, generation and embedding separately, and `GET /overview` returns dashboard counts. Migration `0006_run_status_width` widens the run status column for `completed_with_limitations`. Deleting a case removes its runs first, and the OpenAPI schema is exported by `python -m judge_api.openapi`.
+- **Frontend (`frontend/`).** React 19 with React Router, TanStack Query, React Hook Form with Zod, Tailwind CSS 4 and Lucide. API types are generated from the OpenAPI schema. A fetch-based SSE client sends headers, resumes with `Last-Event-ID`, follows the server's retry interval with bounded backoff, de-duplicates by sequence and fills gaps from the persisted event list. A shared per-run event store feeds the courtroom, which derives stage and agent state from events and refreshes records as they are persisted.
+- **Data modes.** Connected Mode uses the real API and never falls back. Demo Mode is selected explicitly. It serves fixtures captured from `PostgresStore` with the mock provider through an in-browser adapter that matches the API's routes, revision semantics, errors and SSE framing, and it is labelled on every page.
+- **Access.** The workspace is for one researcher on a local machine. A user-entered execution token stays in memory and travels only in its header. Shared deployment needs real authentication and review permissions.
+
+See the [frontend guide](FRONTEND.md).
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
-| Interface and access | Build frontend workflows over the Phase 7 API, with authentication, review permissions and reports that let people inspect the supporting sources. |
+| Access | Add user authentication and review permissions before any shared or networked deployment. |
 | Evaluation | Measure retrieval quality, evidence and citation accuracy, and the usefulness of reports to human reviewers. |
 
 Reports are intended to support review by people. Future designs should preserve the distinction between source material, agent claims, and verified findings, and record the provenance needed to trace each result.

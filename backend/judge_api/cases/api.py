@@ -25,7 +25,13 @@ from judge_api.cases.schemas import (
     RevisionResult,
     RevisionSummary,
 )
-from judge_api.http import StoreDep, page_limit, require_access, settings_of
+from judge_api.http import (
+    AccessDenied,
+    StoreDep,
+    page_limit,
+    require_access,
+    settings_of,
+)
 
 router = APIRouter(
     prefix="/cases", tags=["Cases"], dependencies=[Depends(require_access)]
@@ -96,7 +102,9 @@ async def delete_case(
     only with ``delete_runs=true``, which deletes their research results.
     """
     if not settings_of(request).cases_allow_deletion:
-        raise HTTPException(403, "Case deletion is disabled. Archive the case.")
+        raise AccessDenied(
+            403, "deletion_disabled", "Case deletion is disabled. Archive the case."
+        )
     return await store.delete_case(case_id, delete_runs)
 
 

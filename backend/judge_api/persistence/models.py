@@ -313,7 +313,7 @@ class WorkflowRun(LegalBase):
     prompt_version: Mapped[str] = mapped_column(String(20))
     manifest: Mapped[dict] = mapped_column(JSONB)
     outcome: Mapped[dict] = mapped_column(JSONB, server_default="{}")
-    status: Mapped[str] = mapped_column(String(24))
+    status: Mapped[str] = mapped_column(String(32))
     stage: Mapped[str] = mapped_column(String(32))
     termination_reason: Mapped[str | None] = mapped_column(String(40))
     error_code: Mapped[str | None] = mapped_column(String(40))
