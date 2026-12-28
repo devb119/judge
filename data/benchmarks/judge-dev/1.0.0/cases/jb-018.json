@@ -1,0 +1,70 @@
+{
+  "benchmark_case_id": "jb-018",
+  "dataset_version": "1.0.0",
+  "family": "car-park-phone",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "offence-elements",
+    "competing-interpretations"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "State of mind inferred from circumstances."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Phone bought cheaply in a car park",
+  "dossier": {
+    "case_id": "fictional-jb-018",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented police allege that the accused bought a stolen phone at a price far below its value.",
+        "act": "Criminal Code Act 1899",
+        "section": "433",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1101",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "I paid 60 dollars to a person at a car park. I thought it was a good deal and did not ask questions."
+      },
+      {
+        "id": "E-1102",
+        "kind": "document",
+        "label": "Fictional theft report",
+        "source": "Invented police report",
+        "excerpt": "The phone was reported stolen from a shop two days earlier; retail value 1,200 dollars."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether the accused had reason to believe the phone was tainted property.",
+        "supporting": [
+          "E-1102"
+        ],
+        "contradicting": [
+          "E-1101"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "What must be shown about the accused's state of mind under the supplied provision?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "dataset_id": "judge-dev",
+  "version": "1.0.0",
+  "title": "JUDGE development benchmark",
+  "description": "Thirty invented Queensland criminal-law scenarios in twenty-one scenario families, for developing and piloting the evaluation pipeline. Inputs and draft labels are stored separately.",
+  "purpose": "development",
+  "created": "2026-12-28",
+  "previous_version": null,
+  "changelog": [
+    "1.0.0: initial development benchmark; extends the five Phase 6 fictional scenarios."
+  ],
+  "licence": "Invented material for research. Statutory text belongs to the ingested corpus (CC BY 4.0, State of Queensland).",
+  "representativeness": "Not representative of Queensland criminal matters. Scenarios were chosen to exercise specific behaviours (elements, exceptions, defences, contradictions, missing evidence, coverage gaps, injection) and are short, invented and unreviewed.",
+  "corpus_requirements": [
+    "act-1899-009 version effective 2026-12-14",
+    "act-1977-047 version effective 2026-10-29",
+    "act-1886-017 version effective 2025-09-20"
+  ]
+}

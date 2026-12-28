@@ -1,0 +1,60 @@
+{
+  "benchmark_case_id": "jb-017",
+  "dataset_version": "1.0.0",
+  "family": "open-window",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "statutory-interpretation",
+    "missing-evidence"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Definitions of entry and dwelling plus weak identification."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Laptop taken through an open window",
+  "dossier": {
+    "case_id": "fictional-jb-017",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented householder alleges that a person entered their house through an open window at night and took a laptop.",
+        "act": "Criminal Code Act 1899",
+        "section": "419",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1001",
+        "kind": "testimony",
+        "label": "Fictional householder account",
+        "source": "Invented householder statement",
+        "excerpt": "I left the kitchen window open; in the morning my laptop was gone and there were muddy prints on the sill."
+      },
+      {
+        "id": "E-1002",
+        "kind": "physical_record",
+        "label": "Fictional print comparison",
+        "source": "Invented forensic note",
+        "excerpt": "The sill print pattern is consistent with a common brand of sports shoe; no individual identification was possible."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "What does entry into a dwelling require under the supplied provisions?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

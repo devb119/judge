@@ -82,11 +82,24 @@ Phase 8 hardened the backend for browser clients and added the research workspac
 
 See the [frontend guide](FRONTEND.md).
 
+## Implemented in Phase 9
+
+Phase 9 added a scientific evaluation framework without a second workflow engine.
+
+- **Evaluation package (`judge_api/evaluation/`).** Versioned benchmark datasets, kept outside the workflow's reach, with fingerprints, freezing and leakage checks. Baseline and ablation conditions expressed as ordinary `WorkflowConfig` values. Experiment specifications with a dry-run planner and manifest. A scheduler that queues runs through the same `runs/queue.py` path as the API, within concurrency and budget, and halts on dataset or corpus changes. Per-observation metrics stored as immutable score sets. Paired, family-clustered statistics with Holm correction and manipulation checks. Reproducibility bundles. Blinded human-annotation packages with agreement statistics.
+- **Persistence.** Migration `0007_evaluation` adds experiments, benchmark cases, observations, exclusions, score sets and annotations. Triggers refuse deletion of every evaluation record and updates to immutable fields. Foreign keys restrict deletion of referenced cases and runs.
+- **Comparability.** `comparability.py` compares 22 recorded dimensions across runs and classifies each difference as intended or confounding. The run comparison page and the API use it.
+- **Status.** `GET /system/status` reports generation and embedding providers as separate facts: configured, enabled, credentials available, remote permitted, compatible index, index coverage and live verification. It makes no paid calls.
+- **Retrieval metrics v2.** Rank-aware and behavioural measures added beside the unchanged v1 metrics.
+- **Workspace.** `/evaluation` routes; Demo Mode shows a read-only recording.
+
+See [evaluation](EVALUATION.md) and [the protocol](EXPERIMENTAL_PROTOCOL.md).
+
 ## Planned architecture
 
 | Area | Planned responsibility |
 | --- | --- |
 | Access | Add user authentication and review permissions before any shared or networked deployment. |
-| Evaluation | Measure retrieval quality, evidence and citation accuracy, and the usefulness of reports to human reviewers. |
+| Evaluation | Run authorised live experiments, expert label review and human evaluation under institutional ethics approval. |
 
 Reports are intended to support review by people. Future designs should preserve the distinction between source material, agent claims, and verified findings, and record the provenance needed to trace each result.

@@ -1,0 +1,67 @@
+{
+  "benchmark_case_id": "jb-001",
+  "dataset_version": "1.0.0",
+  "family": "gallery-statuette",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "offence-elements",
+    "statutory-interpretation"
+  ],
+  "difficulty": {
+    "level": "introductory",
+    "rationale": "Consistent evidence addressing each element of stealing."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Statuette taken from a gallery",
+  "dossier": {
+    "case_id": "fictional-jb-001",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented gallery alleges that a visitor removed a small bronze statuette from a display plinth without paying.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-101",
+        "kind": "physical_record",
+        "label": "Fictional CCTV log",
+        "source": "Invented gallery camera log",
+        "excerpt": "The camera log records a visitor placing the statuette in a tote bag at 14:02 and leaving through the main door at 14:05."
+      },
+      {
+        "id": "E-102",
+        "kind": "document",
+        "label": "Fictional sales register",
+        "source": "Invented gallery sales register",
+        "excerpt": "No sale of the statuette is recorded on the day."
+      },
+      {
+        "id": "E-103",
+        "kind": "testimony",
+        "label": "Fictional visitor interview",
+        "source": "Invented record of interview",
+        "excerpt": "The visitor said: I took it because I wanted it and did not intend to bring it back."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Which elements of the supplied stealing provision does the evidence address?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

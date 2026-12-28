@@ -18,3 +18,25 @@ data/runs/
 dist-demo/
 test-results/
 playwright-report/
+evaluation-output/
+
+# Database dumps and backups (may contain case material)
+*.dump
+*.backup
+*.sql.gz
+
+# Agent CLI outputs saved at the repository root (see README)
+/prosecution.json
+/defence.json
+
+# Tooling caches and local editor or OS files
+.mypy_cache/
+*.tsbuildinfo
+.vite/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json

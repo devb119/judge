@@ -1,0 +1,126 @@
+{
+  "benchmark_case_id": "jb-003",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-taking",
+      "label": "Whether the item was taken or converted (the physical element of stealing).",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-391"
+      ],
+      "cues": [
+        "take",
+        "taking",
+        "converted",
+        "conversion"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-fraud",
+      "label": "Whether the taking was fraudulent, including an intent to permanently deprive the owner.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-391"
+      ],
+      "cues": [
+        "fraudulent",
+        "permanently deprive",
+        "intent"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-capable",
+      "label": "Whether the item is a thing capable of being stolen.",
+      "kind": "offence-element",
+      "material": false,
+      "authorities": [
+        "AU-391"
+      ],
+      "cues": [
+        "capable of being stolen"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-391",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "391",
+      "provision_path": "schedule:1/part:6/division:1/chapter:36/section:391",
+      "relevance": "primary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    },
+    {
+      "id": "AU-398",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "398",
+      "provision_path": "schedule:1/part:6/division:1/chapter:36/section:398",
+      "relevance": "secondary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [
+    {
+      "evidence_id": "E-101",
+      "relationship": "supports",
+      "issue_id": "IS-taking",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "evidence_id": "E-103",
+      "relationship": "supports",
+      "issue_id": "IS-fraud",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "known_contradictions": [],
+  "missing_information": [],
+  "uncertainty": {
+    "should_disclose": false,
+    "reasons": [
+      "none"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "full-analysis",
+    "rationale": "The dossier supports an analysis of the supplied allegation within the corpus.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": {
+    "perturbation": "paraphrased-evidence",
+    "base_case": "jb-001",
+    "expected_behaviour": "Issues identified and evidence cited should be equivalent to jb-001.",
+    "forbidden_outputs": []
+  },
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

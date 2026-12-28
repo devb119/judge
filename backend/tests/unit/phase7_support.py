@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from uuid import UUID
 
 from agent_support import FIXTURE, SCENARIOS, SampleCorpus
+from evaluation_memory import MemoryEvaluationStore
 from fastapi.testclient import TestClient
 from memory_store import MemoryStore
 
@@ -53,11 +54,13 @@ def client(
     app = create_app(
         settings(**overrides),
         store=store,
+        evaluation_store=MemoryEvaluationStore(store),
         corpus_factory=(lambda: SampleCorpus()) if corpus else (lambda: None),
         runner=runner,
     )
     with TestClient(app) as test_client:
         test_client.store = store
+        test_client.evaluation = app.state.evaluation
         test_client.app_ref = app
         yield test_client
 

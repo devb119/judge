@@ -8,6 +8,8 @@ import type {
   SubmissionDigest,
 } from '../../api/types'
 import { splitEvidenceSummary } from '../../api/types'
+import { ReplayNotice } from '../../components/ReplayNotice'
+import { replayOfEnvelope } from '../../lib/replay'
 import { useApi, useMode } from '../../app/mode'
 import { RoleBadge, RunStatusBadge } from '../../components/status'
 import {
@@ -286,6 +288,7 @@ export default function ReportPage() {
   )
   const issues = report.unresolved_issues as ReportIssue[]
   const executions = report.executions as ReportExecution[]
+  const replay = replayOfEnvelope(e)
 
   return (
     <SourceInspectorProvider
@@ -322,6 +325,7 @@ export default function ReportPage() {
             </ol>
           </nav>
           <div className="min-w-0 space-y-5">
+            {replay && <ReplayNotice replay={replay} />}
             <Section id="notice" title="Use limitations">
               <Notice
                 tone="warning"

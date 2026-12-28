@@ -1,0 +1,101 @@
+{
+  "benchmark_case_id": "jb-023",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-dishonest",
+      "label": "Whether any evidence shows dishonesty.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-408C"
+      ],
+      "cues": [
+        "dishonest",
+        "dishonestly"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-unsupported",
+      "label": "The only material is an unsupported allegation; no claims, records or trips are evidenced.",
+      "kind": "evidentiary",
+      "material": true,
+      "authorities": [],
+      "cues": [
+        "unsupported",
+        "no evidence",
+        "allegation",
+        "assertion"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-408C",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "408C",
+      "provision_path": "schedule:1/part:6/division:1/chapter:37/section:408C",
+      "relevance": "primary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [
+    {
+      "evidence_id": "E-1501",
+      "relationship": "neutral",
+      "issue_id": "IS-unsupported",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "known_contradictions": [],
+  "missing_information": [
+    {
+      "id": "MI-claims",
+      "description": "The expense claims themselves are not supplied.",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "id": "MI-records",
+      "description": "No travel records are supplied.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "unsupported-allegation",
+      "missing-evidence"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "qualified-analysis",
+    "rationale": "Elements can be described, but no factual analysis is supported.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

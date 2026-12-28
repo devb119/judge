@@ -123,7 +123,9 @@ class BudgetLedger:
         if self.provider == "mock":
             return 0.0
         if self.pricing is None:
-            return 0.0
+            # Unknown cost is never zero. Callers only price when a cost is
+            # being tracked, which needs a pricing table for remote providers.
+            raise ValueError("No pricing table: the cost is unknown.")
         return (
             input_tokens * self.pricing.input_usd_per_million
             + output_tokens * self.pricing.output_usd_per_million

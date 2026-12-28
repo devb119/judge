@@ -1,0 +1,21 @@
+{
+  "experiment_id": "robustness-smoke-offline",
+  "name": "Offline robustness smoke test, mock provider",
+  "research_question": "Do perturbed variants (reordered, paraphrased, injected evidence) run through the full pipeline with their family structure preserved? (Engineering validation only.)",
+  "stage": "engineering-pilot",
+  "dataset": {
+    "dataset_id": "judge-dev",
+    "version": "1.0.0",
+    "split": "development",
+    "cases": ["jb-001", "jb-002", "jb-003", "jb-005"]
+  },
+  "conditions": ["single-agent", "judge-centric"],
+  "base": {"provider": "mock", "retrieval_mode": "lexical", "assisted_verification": true},
+  "budget_protocol": "natural",
+  "repetitions": 1,
+  "seed": 20261230,
+  "order": "randomised",
+  "concurrency": 1,
+  "total_budget": {"max_runs": 8},
+  "output_directory": "evaluation-output"
+}

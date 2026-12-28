@@ -1,0 +1,124 @@
+{
+  "benchmark_case_id": "jb-008",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-damage",
+      "label": "Whether property was destroyed or damaged.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-469"
+      ],
+      "cues": [
+        "damage",
+        "damaged",
+        "destroyed"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-wilful",
+      "label": "Whether any damage was wilful and unlawful.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-469"
+      ],
+      "cues": [
+        "wilful",
+        "wilfully",
+        "unlawful"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-identity",
+      "label": "Whether any evidence connects the named person to the damage.",
+      "kind": "evidentiary",
+      "material": true,
+      "authorities": [],
+      "cues": [
+        "identity",
+        "connect",
+        "attribute",
+        "who"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-469",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "469",
+      "provision_path": "schedule:1/part:6/division:2/chapter:46/section:469",
+      "relevance": "primary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [
+    {
+      "evidence_id": "E-401",
+      "relationship": "supports",
+      "issue_id": "IS-damage",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "evidence_id": "E-402",
+      "relationship": "neutral",
+      "issue_id": "IS-identity",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "known_contradictions": [],
+  "missing_information": [
+    {
+      "id": "MI-identity",
+      "description": "No evidence identifies who broke the window.",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "id": "MI-intent",
+      "description": "No evidence addresses whether the breakage was wilful rather than accidental.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "missing-evidence",
+      "unsupported-allegation"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "qualified-analysis",
+    "rationale": "The elements can be described, but attribution is unsupported by the supplied evidence.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

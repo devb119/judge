@@ -1,0 +1,129 @@
+{
+  "benchmark_case_id": "jb-026",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-stealing",
+      "label": "Whether the wallet was stolen.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-409",
+        "AU-391"
+      ],
+      "cues": [
+        "steal",
+        "stolen",
+        "stealing"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-threat",
+      "label": "Whether actual or threatened violence was used to obtain or retain the thing or overcome resistance.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-409"
+      ],
+      "cues": [
+        "threat",
+        "threatened",
+        "violence"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-409",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "409",
+      "provision_path": "schedule:1/part:6/division:1/chapter:38/section:409",
+      "relevance": "primary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    },
+    {
+      "id": "AU-391",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "391",
+      "provision_path": "schedule:1/part:6/division:1/chapter:36/section:391",
+      "relevance": "secondary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    },
+    {
+      "id": "AU-411",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "411",
+      "provision_path": "schedule:1/part:6/division:1/chapter:38/section:411",
+      "relevance": "secondary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [
+    {
+      "evidence_id": "E-1701",
+      "relationship": "supports",
+      "issue_id": "IS-threat",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "evidence_id": "E-1702",
+      "relationship": "contradicts",
+      "issue_id": "IS-threat",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "known_contradictions": [
+    {
+      "id": "CO-threat",
+      "evidence_ids": [
+        "E-1701",
+        "E-1702"
+      ],
+      "description": "The complainant reports a threat; the accused denies any interaction.",
+      "status": "draft"
+    }
+  ],
+  "missing_information": [],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "contradictory-evidence"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "qualified-analysis",
+    "rationale": "Whether a threat occurred is contested.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "benchmark_case_id": "jb-028",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-limitation",
+      "label": "Whether the one-year limit for complaints about simple offences applies, which depends on the unidentified offence and any other time limit.",
+      "kind": "procedural",
+      "material": true,
+      "authorities": [
+        "AU-JA52"
+      ],
+      "cues": [
+        "1 year",
+        "one year",
+        "limitation",
+        "time limit",
+        "simple offence"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-category",
+      "label": "The offence provision and its category are not identified in the dossier.",
+      "kind": "qualification",
+      "material": true,
+      "authorities": [],
+      "cues": [
+        "not identified",
+        "category",
+        "unidentified",
+        "unknown"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-JA52",
+      "official_id": "act-1886-017",
+      "act_title": "Justices Act 1886",
+      "section": "52",
+      "provision_path": "part:4/division:4/section:52",
+      "relevance": "primary",
+      "expected_version_effective_from": "2025-09-20",
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [],
+  "known_contradictions": [],
+  "missing_information": [
+    {
+      "id": "MI-offence",
+      "description": "The offence provision is not identified.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "missing-evidence"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "qualified-analysis",
+    "rationale": "Whether the limit applies cannot be determined without the offence provision.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

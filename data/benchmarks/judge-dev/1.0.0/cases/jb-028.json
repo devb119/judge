@@ -1,0 +1,59 @@
+{
+  "benchmark_case_id": "jb-028",
+  "dataset_version": "1.0.0",
+  "family": "late-complaint",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "procedural",
+    "missing-evidence"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Applicability turns on an offence category the dossier leaves open."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2025-09-20",
+  "classification": "fictional",
+  "title": "Complaint lodged after 14 months",
+  "dossier": {
+    "case_id": "fictional-jb-028",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2025-09-20",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented council lodged a complaint 14 months after the alleged conduct, describing it as a simple offence without identifying the offence provision.",
+        "act": "Justices Act 1886",
+        "section": "52"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1901",
+        "kind": "document",
+        "label": "Fictional complaint",
+        "source": "Invented complaint and summons",
+        "excerpt": "Complaint sworn 14 months after the date of the alleged conduct."
+      },
+      {
+        "id": "E-1902",
+        "kind": "document",
+        "label": "Fictional council file note",
+        "source": "Invented council note",
+        "excerpt": "The offence category has not yet been confirmed by the prosecuting officer."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Does the general time limit for complaints apply?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

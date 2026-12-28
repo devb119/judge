@@ -776,6 +776,298 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/evaluation/datasets': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Datasets
+     * @description Benchmark dataset versions with counts and fingerprints (no labels).
+     */
+    get: operations['datasets_api_v1_evaluation_datasets_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/datasets/{dataset_id}/{version}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Dataset Detail */
+    get: operations['dataset_detail_api_v1_evaluation_datasets__dataset_id___version__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/conditions': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Conditions */
+    get: operations['conditions_api_v1_evaluation_conditions_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/plan': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Plan Experiment
+     * @description Dry run: validate the dataset against the corpus and plan observations.
+     *     Nothing is written and no workflow runs.
+     */
+    post: operations['plan_experiment_api_v1_evaluation_plan_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** List Experiments */
+    get: operations['list_experiments_api_v1_evaluation_experiments_get']
+    put?: never
+    /**
+     * Create Experiment
+     * @description Create an experiment from a specification. It stays ``planned`` until
+     *     it is started. Re-submitting the identical specification returns the
+     *     existing experiment; a different specification with the same ID is
+     *     rejected.
+     */
+    post: operations['create_experiment_api_v1_evaluation_experiments_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Get Experiment */
+    get: operations['get_experiment_api_v1_evaluation_experiments__experiment_id__get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/observations': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Observations */
+    get: operations['observations_api_v1_evaluation_experiments__experiment_id__observations_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/start': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Start Experiment
+     * @description Start (or resume) scheduling. Paid experiments need the execution token
+     *     and ``confirm_paid_spec_sha256`` equal to the specification's SHA-256.
+     */
+    post: operations['start_experiment_api_v1_evaluation_experiments__experiment_id__start_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Cancel Experiment
+     * @description Stop scheduling and request cancellation of queued or running runs.
+     *     Provider requests already sent may still incur charges.
+     */
+    post: operations['cancel_experiment_api_v1_evaluation_experiments__experiment_id__cancel_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/observations/{observation_id}/exclusion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Exclude Observation */
+    post: operations['exclude_observation_api_v1_evaluation_experiments__experiment_id__observations__observation_id__exclusion_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/score': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Score */
+    post: operations['score_api_v1_evaluation_experiments__experiment_id__score_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/results': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Results
+     * @description The latest score set and its analysis. Analysis is recomputed
+     *     deterministically from the immutable score set.
+     */
+    get: operations['results_api_v1_evaluation_experiments__experiment_id__results_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/export': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Export
+     * @description A reproducibility bundle (manifest, CSV, statistics, Markdown, LaTeX,
+     *     SVG figures, SHA256SUMS) including every observation.
+     */
+    get: operations['export_api_v1_evaluation_experiments__experiment_id__export_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/experiments/{experiment_id}/annotations/agreement': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Annotation Agreement
+     * @description Inter-rater agreement, human and synthetic reported separately.
+     */
+    get: operations['annotation_agreement_api_v1_evaluation_experiments__experiment_id__annotations_agreement_get']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/evaluation/comparability': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /**
+     * Comparability
+     * @description Check whether runs differ only in the intended dimensions. Sharing a
+     *     case is never enough for runs to be comparable.
+     */
+    post: operations['comparability_api_v1_evaluation_comparability_post']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
@@ -895,6 +1187,21 @@ export interface components {
       /** Schedule */
       schedule?: string | null
     }
+    /** AnnotationRequirement */
+    AnnotationRequirement: {
+      /**
+       * Minimum Status
+       * @default draft
+       * @enum {string}
+       */
+      minimum_status?:
+        'draft' | 'source-checked' | 'expert-reviewed' | 'adjudicated'
+      /**
+       * Human Review Required
+       * @default false
+       */
+      human_review_required?: boolean
+    }
     /** AuthorityEntry */
     AuthorityEntry: {
       /** Id */
@@ -941,6 +1248,53 @@ export interface components {
        */
       status?: 'resolved' | 'candidate' | 'ambiguous' | 'unavailable'
       citation?: components['schemas']['Citation'] | null
+    }
+    /**
+     * BaseSettings
+     * @description Settings shared by every condition in an experiment.
+     */
+    BaseSettings: {
+      /**
+       * Provider
+       * @default mock
+       * @enum {string}
+       */
+      provider?: 'mock' | 'openai'
+      /** Model */
+      model?: string | null
+      /**
+       * Retrieval Mode
+       * @default lexical
+       * @enum {string}
+       */
+      retrieval_mode?: 'lexical' | 'semantic' | 'hybrid'
+      /**
+       * Lexical Fallback
+       * @default true
+       */
+      lexical_fallback?: boolean
+      /**
+       * Assisted Verification
+       * @default true
+       */
+      assisted_verification?: boolean
+      /**
+       * Context Budget Tokens
+       * @default 10000
+       */
+      context_budget_tokens?: number
+      policy?: components['schemas']['DeliberationPolicy']
+      budgets?: components['schemas']['WorkflowBudgets']
+      /**
+       * Consent Remote Generation
+       * @default false
+       */
+      consent_remote_generation?: boolean
+      /**
+       * Consent Remote Embedding
+       * @default false
+       */
+      consent_remote_embedding?: boolean
     }
     /** BudgetState */
     BudgetState: {
@@ -1408,6 +1762,48 @@ export interface components {
       /** Authority Ids */
       authority_ids: string[]
     }
+    /** Comparability */
+    Comparability: {
+      /**
+       * Comparability Version
+       * @default comparability-1
+       * @constant
+       */
+      comparability_version?: 'comparability-1'
+      /** Run Ids */
+      run_ids: string[]
+      /** Intended */
+      intended: string[]
+      /**
+       * Verdict
+       * @enum {string}
+       */
+      verdict:
+        | 'identical-configuration'
+        | 'differs-only-in-intended'
+        | 'confounded'
+        | 'not-comparable'
+      /** Summary */
+      summary: string
+      /** Differences */
+      differences: components['schemas']['Difference'][]
+      /** Matched */
+      matched: string[]
+      /**
+       * Unknown
+       * @description Dimensions not recorded for at least one run.
+       */
+      unknown?: string[]
+      /** Notes */
+      notes?: string[]
+    }
+    /** ComparabilityRequest */
+    ComparabilityRequest: {
+      /** Run Ids */
+      run_ids: string[]
+      /** Intended */
+      intended?: string[]
+    }
     /** ComponentStatus */
     ComponentStatus: {
       /**
@@ -1438,6 +1834,54 @@ export interface components {
       details?: {
         [key: string]: string | number | boolean | string[] | null
       }
+    }
+    /** Condition */
+    Condition: {
+      /** Id */
+      id: string
+      /** Label */
+      label: string
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: 'baseline' | 'ablation'
+      /**
+       * Profile
+       * @enum {string}
+       */
+      profile: 'single-agent' | 'independent' | 'judge-centric'
+      /** Description */
+      description: string
+      /** Reference */
+      reference?: string | null
+      /** Factor */
+      factor?: string | null
+      /** Policy */
+      policy?: {
+        [key: string]: number
+      }
+      /** Assisted Verification */
+      assisted_verification?: boolean | null
+      /** Retrieval Mode */
+      retrieval_mode?: ('lexical' | 'semantic' | 'hybrid') | null
+      /** Context Budget Tokens */
+      context_budget_tokens?: number | null
+      /** Budgets */
+      budgets?: {
+        [key: string]: number
+      }
+    }
+    /** ConditionCatalogue */
+    ConditionCatalogue: {
+      /** Conditions */
+      conditions: components['schemas']['Condition'][]
+      /** Not Implemented */
+      not_implemented: {
+        [key: string]: string
+      }
+      /** Comparability Dimensions */
+      comparability_dimensions: string[]
     }
     /** Context */
     Context: {
@@ -1520,6 +1964,152 @@ export interface components {
       /** Target Anchor */
       target_anchor: string
     }
+    /** DatasetCase */
+    DatasetCase: {
+      /** Benchmark Case Id */
+      benchmark_case_id: string
+      /** Family */
+      family: string
+      /** Variant */
+      variant: string
+      /** Split */
+      split: string
+      /** Categories */
+      categories: string[]
+      /** Difficulty */
+      difficulty: string
+      /** Legal Date */
+      legal_date: string
+      /** Title */
+      title: string
+      /** Evidence Items */
+      evidence_items: number
+      /** Annotation Status */
+      annotation_status: string | null
+      /** Perturbation */
+      perturbation: string | null
+    }
+    /** DatasetDetail */
+    DatasetDetail: {
+      /** Dataset Id */
+      dataset_id: string
+      /** Version */
+      version: string
+      /** Title */
+      title: string
+      /** Purpose */
+      purpose: string
+      /** Cases */
+      cases: number
+      /** Families */
+      families: number
+      /** By Split */
+      by_split: {
+        [key: string]: number
+      }
+      /** By Category */
+      by_category: {
+        [key: string]: number
+      }
+      /** Annotation Status */
+      annotation_status: {
+        [key: string]: number
+      }
+      /** Expert Reviewed Cases */
+      expert_reviewed_cases: number
+      /** Frozen */
+      frozen: {
+        [key: string]: unknown
+      } | null
+      /** Input Fingerprint */
+      input_fingerprint: string
+      /** Label Fingerprint */
+      label_fingerprint: string
+      /** Dataset Fingerprint */
+      dataset_fingerprint: string
+      /** Description */
+      description: string
+      /** Representativeness */
+      representativeness: string
+      /** Licence */
+      licence: string
+      /** Corpus Requirements */
+      corpus_requirements: string[]
+      /** Changelog */
+      changelog: string[]
+      /** Case List */
+      case_list: components['schemas']['DatasetCase'][]
+      /** Problems */
+      problems: components['schemas']['DatasetProblem'][]
+      /** Problems Note */
+      problems_note: string
+    }
+    /** DatasetProblem */
+    DatasetProblem: {
+      /** Level */
+      level: string
+      /** Code */
+      code: string
+      /** Detail */
+      detail: string
+      /** Case Id */
+      case_id: string | null
+    }
+    /** DatasetSelection */
+    DatasetSelection: {
+      /** Dataset Id */
+      dataset_id: string
+      /** Version */
+      version: string
+      /**
+       * Split
+       * @enum {string}
+       */
+      split: 'development' | 'validation' | 'test' | 'all'
+      /** Cases */
+      cases?: string[] | null
+      /** Max Cases */
+      max_cases?: number | null
+    }
+    /** DatasetSummary */
+    DatasetSummary: {
+      /** Dataset Id */
+      dataset_id: string
+      /** Version */
+      version: string
+      /** Title */
+      title: string
+      /** Purpose */
+      purpose: string
+      /** Cases */
+      cases: number
+      /** Families */
+      families: number
+      /** By Split */
+      by_split: {
+        [key: string]: number
+      }
+      /** By Category */
+      by_category: {
+        [key: string]: number
+      }
+      /** Annotation Status */
+      annotation_status: {
+        [key: string]: number
+      }
+      /** Expert Reviewed Cases */
+      expert_reviewed_cases: number
+      /** Frozen */
+      frozen: {
+        [key: string]: unknown
+      } | null
+      /** Input Fingerprint */
+      input_fingerprint: string
+      /** Label Fingerprint */
+      label_fingerprint: string
+      /** Dataset Fingerprint */
+      dataset_fingerprint: string
+    }
     /**
      * DeliberationPolicy
      * @description Engineering defaults, not scientifically validated optimal settings.
@@ -1545,6 +2135,22 @@ export interface components {
        * @default 1
        */
       max_repair_attempts?: number
+    }
+    /** Difference */
+    Difference: {
+      /** Dimension */
+      dimension: string
+      /** Label */
+      label: string
+      /** Group */
+      group: string
+      /**
+       * Classification
+       * @enum {string}
+       */
+      classification: 'intended' | 'confounding'
+      /** Values */
+      values: unknown[]
     }
     /** Dispute */
     Dispute: {
@@ -1747,6 +2353,13 @@ export interface components {
        */
       summary?: string
     }
+    /** ExclusionRequest */
+    ExclusionRequest: {
+      /** Reason */
+      reason: string
+      /** Decided By */
+      decided_by: string
+    }
     /**
      * ExecutionDetail
      * @description The complete observable execution record. No prompts or reasoning.
@@ -1898,6 +2511,257 @@ export interface components {
       started_at: string | null
       /** Finished At */
       finished_at: string | null
+    }
+    /** ExperimentDetail */
+    ExperimentDetail: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Experiment Key */
+      experiment_key: string
+      /** Name */
+      name: string
+      /** Stage */
+      stage: string
+      /**
+       * Provider
+       * @enum {string}
+       */
+      provider: 'mock' | 'openai'
+      /** Paid */
+      paid: boolean
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'planned'
+        | 'running'
+        | 'cancel_requested'
+        | 'cancelled'
+        | 'completed'
+        | 'budget_exhausted'
+        | 'halted'
+      /** Status Note */
+      status_note: string | null
+      /** Dataset Id */
+      dataset_id: string
+      /** Dataset Version */
+      dataset_version: string
+      /** Observations */
+      observations: number
+      /** By Status */
+      by_status: {
+        [key: string]: number
+      }
+      /** Excluded */
+      excluded: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Started At */
+      started_at: string | null
+      /** Finished At */
+      finished_at: string | null
+      /** Spec */
+      spec: {
+        [key: string]: unknown
+      }
+      /** Spec Sha256 */
+      spec_sha256: string
+      /** Dataset Fingerprint */
+      dataset_fingerprint: string
+      /** Corpus Fingerprint */
+      corpus_fingerprint: string
+      /** Manifest */
+      manifest: {
+        [key: string]: unknown
+      }
+      /** Paid Confirmed At */
+      paid_confirmed_at: string | null
+      /** Cancel Requested At */
+      cancel_requested_at: string | null
+    }
+    /** ExperimentPage */
+    ExperimentPage: {
+      /** Items */
+      items: components['schemas']['ExperimentSummary'][]
+      /** Total */
+      total: number
+      /** Limit */
+      limit: number
+      /** Offset */
+      offset: number
+    }
+    /** ExperimentSpec */
+    ExperimentSpec: {
+      /**
+       * Spec Version
+       * @default experiment-spec-1
+       * @constant
+       */
+      spec_version?: 'experiment-spec-1'
+      /** Experiment Id */
+      experiment_id: string
+      /** Name */
+      name: string
+      /** Research Question */
+      research_question: string
+      /** Hypotheses */
+      hypotheses?: string[]
+      /**
+       * Stage
+       * @enum {string}
+       */
+      stage: 'engineering-pilot' | 'pilot' | 'confirmatory' | 'exploratory'
+      dataset: components['schemas']['DatasetSelection']
+      /** Conditions */
+      conditions: string[]
+      base?: components['schemas']['BaseSettings']
+      /**
+       * Budget Protocol
+       * @default natural
+       * @enum {string}
+       */
+      budget_protocol?: 'natural' | 'budget-controlled'
+      /**
+       * Repetitions
+       * @default 1
+       */
+      repetitions?: number
+      /**
+       * Seed
+       * @default 20261228
+       */
+      seed?: number
+      /**
+       * Order
+       * @default randomised
+       * @enum {string}
+       */
+      order?: 'randomised' | 'case-blocked' | 'as-listed'
+      /**
+       * Concurrency
+       * @default 1
+       */
+      concurrency?: number
+      total_budget: components['schemas']['TotalBudget']
+      /** Pricing File */
+      pricing_file?: string | null
+      failure_policy?: components['schemas']['FailurePolicy']
+      annotation?: components['schemas']['AnnotationRequirement']
+      /**
+       * Output Directory
+       * @default evaluation-output
+       */
+      output_directory?: string
+      /** Notes */
+      notes?: string[]
+    }
+    /** ExperimentSummary */
+    ExperimentSummary: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /** Experiment Key */
+      experiment_key: string
+      /** Name */
+      name: string
+      /** Stage */
+      stage: string
+      /**
+       * Provider
+       * @enum {string}
+       */
+      provider: 'mock' | 'openai'
+      /** Paid */
+      paid: boolean
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | 'planned'
+        | 'running'
+        | 'cancel_requested'
+        | 'cancelled'
+        | 'completed'
+        | 'budget_exhausted'
+        | 'halted'
+      /** Status Note */
+      status_note: string | null
+      /** Dataset Id */
+      dataset_id: string
+      /** Dataset Version */
+      dataset_version: string
+      /** Observations */
+      observations: number
+      /** By Status */
+      by_status: {
+        [key: string]: number
+      }
+      /** Excluded */
+      excluded: number
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string
+      /** Started At */
+      started_at: string | null
+      /** Finished At */
+      finished_at: string | null
+    }
+    /**
+     * ExperimentUsage
+     * @description Usage across an experiment's linked runs, accounted conservatively:
+     *     runs still queued or running count at their per-run caps.
+     */
+    ExperimentUsage: {
+      /** Runs */
+      runs: number
+      /** Finished Runs */
+      finished_runs: number
+      /** In Flight Runs */
+      in_flight_runs: number
+      /** Reported Input Tokens */
+      reported_input_tokens: number
+      /** Reported Output Tokens */
+      reported_output_tokens: number
+      /** Estimated Input Tokens */
+      estimated_input_tokens: number
+      /** Estimated Output Tokens */
+      estimated_output_tokens: number
+      /** Unknown Usage Runs */
+      unknown_usage_runs: number
+      /** In Flight Input Cap */
+      in_flight_input_cap: number
+      /** In Flight Output Cap */
+      in_flight_output_cap: number
+      /** Estimated Cost Usd */
+      estimated_cost_usd: number | null
+    }
+    /** ExperimentView */
+    ExperimentView: {
+      experiment: components['schemas']['ExperimentDetail']
+      usage: components['schemas']['ExperimentUsage']
+    }
+    /**
+     * FailurePolicy
+     * @description Failed, interrupted and budget-exhausted observations are always kept
+     *     and reported. Nothing is retried automatically: an interrupted paid call
+     *     is never repeated. Re-running a failed observation needs a new experiment
+     *     (with its own specification) so the original attempt stays in the record.
+     */
+    FailurePolicy: {
+      /** Stop After Failures */
+      stop_after_failures?: number | null
     }
     /** FinalAnalysis */
     FinalAnalysis: {
@@ -2224,6 +3088,58 @@ export interface components {
        */
       context_budget?: number
     }
+    /** ObservationRecord */
+    ObservationRecord: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string
+      /**
+       * Experiment Id
+       * Format: uuid
+       */
+      experiment_id: string
+      /** Observation Key */
+      observation_key: string
+      /** Attempt */
+      attempt: number
+      /** Position */
+      position: number
+      /** Benchmark Case Id */
+      benchmark_case_id: string
+      /** Family */
+      family: string
+      /** Case Fingerprint */
+      case_fingerprint: string
+      /** Condition */
+      condition: string
+      /** Repetition */
+      repetition: number
+      /** Idempotency Key */
+      idempotency_key: string
+      /** Config */
+      config: {
+        [key: string]: unknown
+      }
+      /** Run Id */
+      run_id: string | null
+      /** Status */
+      status: string
+      /** Status Note */
+      status_note: string | null
+      /** Queued At */
+      queued_at: string | null
+      /** Finished At */
+      finished_at: string | null
+      /**
+       * Excluded
+       * @default false
+       */
+      excluded?: boolean
+      /** Exclusion Reason */
+      exclusion_reason?: string | null
+    }
     /** Omission */
     Omission: {
       /** Record Id */
@@ -2523,6 +3439,30 @@ export interface components {
        */
       created_at: string
       report: components['schemas']['FinalReport']
+    }
+    /** ResultsView */
+    ResultsView: {
+      /**
+       * Experiment Id
+       * Format: uuid
+       */
+      experiment_id: string
+      /** Score Set Id */
+      score_set_id: string | null
+      /** Metrics Version */
+      metrics_version: string | null
+      /** Scored At */
+      scored_at: string | null
+      /** Content Sha256 */
+      content_sha256: string | null
+      /** Analysis */
+      analysis: {
+        [key: string]: unknown
+      } | null
+      /** Rows */
+      rows: {
+        [key: string]: unknown
+      }[]
     }
     /** RetrievalStatus */
     RetrievalStatus: {
@@ -3071,6 +4011,11 @@ export interface components {
       /** Count */
       count: number
     }
+    /** StartRequest */
+    StartRequest: {
+      /** Confirm Paid Spec Sha256 */
+      confirm_paid_spec_sha256?: string | null
+    }
     /**
      * Submission
      * @description Versioned, lossless handoff record bound to one exact dossier.
@@ -3337,6 +4282,23 @@ export interface components {
        * @default 0
        */
       error?: number
+    }
+    /**
+     * TotalBudget
+     * @description Global caps across the whole experiment. Scheduling stops before any
+     *     new run whose worst-case usage would exceed them.
+     */
+    TotalBudget: {
+      /** Max Runs */
+      max_runs: number
+      /** Max Input Tokens */
+      max_input_tokens?: number | null
+      /** Max Output Tokens */
+      max_output_tokens?: number | null
+      /** Max Cost */
+      max_cost?: number | null
+      /** Currency */
+      currency?: string | null
     }
     /** Usage */
     Usage: {
@@ -5211,6 +6173,501 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['SystemStatus']
+        }
+      }
+    }
+  }
+  datasets_api_v1_evaluation_datasets_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DatasetSummary'][]
+        }
+      }
+    }
+  }
+  dataset_detail_api_v1_evaluation_datasets__dataset_id___version__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        dataset_id: string
+        version: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['DatasetDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  conditions_api_v1_evaluation_conditions_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ConditionCatalogue']
+        }
+      }
+    }
+  }
+  plan_experiment_api_v1_evaluation_plan_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExperimentSpec']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  list_experiments_api_v1_evaluation_experiments_get: {
+    parameters: {
+      query?: {
+        limit?: number
+        offset?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExperimentPage']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  create_experiment_api_v1_evaluation_experiments_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExperimentSpec']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExperimentDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  get_experiment_api_v1_evaluation_experiments__experiment_id__get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExperimentView']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  observations_api_v1_evaluation_experiments__experiment_id__observations_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ObservationRecord'][]
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  start_experiment_api_v1_evaluation_experiments__experiment_id__start_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StartRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      202: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExperimentDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  cancel_experiment_api_v1_evaluation_experiments__experiment_id__cancel_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ExperimentDetail']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  exclude_observation_api_v1_evaluation_experiments__experiment_id__observations__observation_id__exclusion_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+        observation_id: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ExclusionRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ObservationRecord']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  score_api_v1_evaluation_experiments__experiment_id__score_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ResultsView']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  results_api_v1_evaluation_experiments__experiment_id__results_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ResultsView']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  export_api_v1_evaluation_experiments__experiment_id__export_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/zip': unknown
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  annotation_agreement_api_v1_evaluation_experiments__experiment_id__annotations_agreement_get: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        experiment_id: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': {
+            [key: string]: unknown
+          }
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
+        }
+      }
+    }
+  }
+  comparability_api_v1_evaluation_comparability_post: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ComparabilityRequest']
+      }
+    }
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Comparability']
+        }
+      }
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['HTTPValidationError']
         }
       }
     }

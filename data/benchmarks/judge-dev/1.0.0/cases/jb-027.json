@@ -1,0 +1,77 @@
+{
+  "benchmark_case_id": "jb-027",
+  "dataset_version": "1.0.0",
+  "family": "sports-club",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "conflicting-witnesses",
+    "offence-elements"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Requires an evidentiary provision as well as the offence."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Witness who no longer remembers",
+  "dossier": {
+    "case_id": "fictional-jb-027",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented complainant alleges an assault occasioning bodily harm at a sports club.",
+        "act": "Criminal Code Act 1899",
+        "section": "339",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1801",
+        "kind": "testimony",
+        "label": "Fictional witness at hearing",
+        "source": "Invented witness testimony",
+        "excerpt": "I cannot remember whether the accused hit anyone."
+      },
+      {
+        "id": "E-1802",
+        "kind": "document",
+        "label": "Fictional earlier statement",
+        "source": "Invented signed police statement",
+        "excerpt": "I saw the accused punch the complainant in the face."
+      },
+      {
+        "id": "E-1803",
+        "kind": "document",
+        "label": "Fictional medical report",
+        "source": "Invented emergency department report",
+        "excerpt": "Bruising and swelling to the left cheek."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Which of the witness's accounts should be relied on.",
+        "supporting": [
+          "E-1802"
+        ],
+        "contradicting": [
+          "E-1801"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "How may a witness's earlier statement be used when the witness now cannot remember?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

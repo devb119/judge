@@ -120,3 +120,31 @@ def test_offline_migration_sql_compiles():
     command.downgrade(config, "head:0004_chunk_provenance", sql=True)
     assert "VARCHAR(24)" in buffer.getvalue()
     assert "DROP TABLE cases" in buffer.getvalue()
+
+
+EVALUATION = importlib.import_module("judge_api.migrations.versions.0007_evaluation")
+
+
+def test_evaluation_migration_ddl_matches_models():
+    from judge_api.evaluation import models as evaluation_models
+
+    dialect = postgresql.dialect()
+    statements = []
+    for name in evaluation_models.TABLES:
+        table = LegalBase.metadata.tables[name]
+        statements.append(str(CreateTable(table).compile(dialect=dialect)))
+        for index in sorted(table.indexes, key=lambda i: i.name):
+            statements.append(str(CreateIndex(index).compile(dialect=dialect)))
+    assert [normalise(s) for s in EVALUATION.TABLES] == [
+        normalise(s) for s in statements
+    ]
+
+
+def test_evaluation_records_cannot_be_deleted_or_rewritten():
+    assert set(EVALUATION.UNDELETABLE) == set(
+        __import__("judge_api.evaluation.models", fromlist=["TABLES"]).TABLES
+    )
+    assert {"evaluation_score_sets", "evaluation_annotations"} <= set(
+        EVALUATION.IMMUTABLE
+    )
+    assert EVALUATION.down_revision == "0006_run_status_width"

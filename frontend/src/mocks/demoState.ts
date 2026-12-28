@@ -25,13 +25,14 @@ export type CaseState = {
 }
 
 type Persisted = {
-  version: 1
+  version: 2
   cases: Record<string, CaseState>
   deleted: string[]
   replays: ReplayRun[]
 }
 
-const KEY = 'judge.demo.v1'
+// Version 2 separates replay requests from recorded execution provenance.
+const KEY = 'judge.demo.v2'
 
 function fromCapture(capture: CapturedCase): CaseState {
   return {
@@ -45,6 +46,16 @@ function fromCapture(capture: CapturedCase): CaseState {
 export class DemoState {
   cases = new Map<string, CaseState>()
   captured = new Map<string, CapturedRun>()
+  /**
+   * Immutable recorded runs and source revisions. Replays and source
+   * inspection resolve against these even after a demo case is edited or
+   * deleted, because recorded outputs belong to the recorded snapshot.
+   */
+  readonly sources = new Map<string, CapturedRun>()
+  readonly sourceRevisions = new Map<
+    string,
+    { caseId: string; revision: RevisionDetail; evidence: EvidenceRecord[] }
+  >()
   replays = new Map<string, ReplayRun>()
   idempotency = new Map<string, string>()
   nextTemplate: string | null = null
@@ -57,7 +68,19 @@ export class DemoState {
     for (const capture of capturedCases) {
       this.cases.set(capture.case.id, fromCapture(capture))
     }
-    for (const run of capturedRuns) this.captured.set(run.detail.id, run)
+    for (const run of capturedRuns) {
+      this.captured.set(run.detail.id, run)
+      this.sources.set(run.detail.id, run)
+    }
+    for (const capture of capturedCases) {
+      for (const revision of capture.revisions) {
+        this.sourceRevisions.set(revision.id, {
+          caseId: capture.case.id,
+          revision,
+          evidence: capture.evidence[revision.id] ?? [],
+        })
+      }
+    }
     this.load()
   }
 
@@ -67,7 +90,7 @@ export class DemoState {
       const raw = this.storage.getItem(KEY)
       if (!raw) return
       const data = JSON.parse(raw) as Persisted
-      if (data.version !== 1) return
+      if (data.version !== 2) return
       for (const id of data.deleted) {
         this.cases.delete(id)
         this.deleted.add(id)
@@ -94,7 +117,7 @@ export class DemoState {
   save() {
     if (!this.storage) return
     const data: Persisted = {
-      version: 1,
+      version: 2,
       cases: Object.fromEntries(
         [...this.changed]
           .filter((id) => this.cases.has(id))

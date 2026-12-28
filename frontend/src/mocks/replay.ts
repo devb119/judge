@@ -19,18 +19,55 @@ import type {
 import type { CapturedRun } from './fixtures'
 
 export type ReplayRun = {
+  /** The replay's own identifier. It never replaces a recorded identifier. */
   id: string
+  /** The recorded run (fixture) whose outputs are replayed. */
   template: string
+  /** What the user asked to run. Recorded outputs were not produced from it. */
   caseId: string
   revisionId: string
   revisionNumber: number
-  fingerprint: string
-  config: WorkflowConfig
+  requestedFingerprint: string
+  requestedConfig: WorkflowConfig
   createdAt: number
   cancelAt: number | null
   rerunOf: string | null
   idempotencyKey: string | null
   digest: string
+}
+
+/** Provenance attached to every replay resource and export. */
+export type ReplayProvenance = {
+  kind: 'demo-replay'
+  note: string
+  independent_observation: false
+  scientific_use: 'excluded'
+  replay_run_id: string
+  requested: {
+    case_id: string
+    revision_id: string
+    revision_number: number
+    dossier_fingerprint: string
+    config: WorkflowConfig
+  }
+  source: {
+    fixture: string
+    run_id: string
+    case_id: string
+    revision_id: string
+    revision_number: number
+    dossier_fingerprint: string
+    config: WorkflowConfig
+    provider: string
+    model: string | null
+    prompt_version: string
+    report_sha256: string | null
+    markdown_sha256: string | null
+  }
+  dossier_matches_source: boolean
+  config_matches_source: boolean
+  /** Human-readable differences between the request and the recorded run. */
+  differences: string[]
 }
 
 export type Materialised = {
@@ -41,9 +78,11 @@ export type Materialised = {
   terminal: boolean
   cancelledByUser: boolean
   template: CapturedRun
+  provenance: ReplayProvenance
 }
 
 export const DEFAULT_PACE_MS = 450
+export const REPLAY_FIXTURE = 'frontend/src/mocks/fixtures/runs.json'
 
 const TERMINAL_TYPES = new Set([
   'workflow.completed',
@@ -52,38 +91,131 @@ const TERMINAL_TYPES = new Set([
   'workflow.interrupted',
 ])
 
-function replaceAll(text: string, pairs: [string, string][]): string {
-  let out = text
-  for (const [from, to] of pairs)
-    if (from && from !== to) out = out.split(from).join(to)
-  return out
-}
-
 function eventId(runId: string, sequence: number): string {
   return `${runId.slice(0, 24)}${sequence.toString(16).padStart(12, '0')}`
 }
 
-const rewriteCache = new Map<string, CapturedRun>()
+/** Keys compared between a requested and a recorded configuration. */
+const CONFIG_KEYS = [
+  'profile',
+  'mode',
+  'provider',
+  'model',
+  'research_authorised',
+  'assisted_verification',
+  'retrieval_mode',
+  'lexical_fallback',
+  'context_budget_tokens',
+  'consent_remote_generation',
+  'consent_remote_embedding',
+  'policy',
+  'budgets',
+  'role_limits',
+] as const
 
-/** The template with every identifier rebound to the replay run. */
-export function rewrite(template: CapturedRun, replay: ReplayRun): CapturedRun {
-  const cached = rewriteCache.get(replay.id)
-  if (cached) return cached
-  const pairs: [string, string][] = [
-    [template.detail.id, replay.id],
-    [template.detail.case_id, replay.caseId],
-    [template.detail.revision_id, replay.revisionId],
-    [template.detail.dossier_fingerprint, replay.fingerprint],
+function stable(value: unknown): string {
+  if (value === undefined || value === null) return 'null'
+  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined && v !== null)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stable(v)}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+/** Configuration keys the request sets differently from the recording. */
+export function configDifferences(
+  requested: WorkflowConfig,
+  recorded: WorkflowConfig,
+): string[] {
+  const req = requested as Record<string, unknown>
+  const rec = recorded as Record<string, unknown>
+  return CONFIG_KEYS.filter(
+    (key) =>
+      key in req &&
+      req[key] !== undefined &&
+      stable(req[key]) !== stable(rec[key]),
+  )
+}
+
+export function replayProvenance(
+  template: CapturedRun,
+  replay: ReplayRun,
+): ReplayProvenance {
+  const source = template.detail
+  const dossierMatches =
+    replay.requestedFingerprint === source.dossier_fingerprint
+  const configKeys = configDifferences(replay.requestedConfig, source.config)
+  const differences = [
+    ...(dossierMatches
+      ? []
+      : [
+          'The requested revision has a different dossier fingerprint from the recorded run. The recorded outputs were not produced from the requested dossier.',
+        ]),
+    ...configKeys.map(
+      (key) =>
+        `Requested ${key.replace(/_/g, ' ')} differs from the recorded run; the recorded value was used.`,
+    ),
   ]
-  const copy = JSON.parse(
-    replaceAll(JSON.stringify(template), pairs),
-  ) as CapturedRun
-  rewriteCache.set(replay.id, copy)
-  return copy
+  return {
+    kind: 'demo-replay',
+    note: 'Demo Mode replay of a run recorded with the offline mock provider. The recorded outputs, identifiers inside them and their hashes belong to the source run. This replay is not an independent observation and is excluded from scientific evaluation.',
+    independent_observation: false,
+    scientific_use: 'excluded',
+    replay_run_id: replay.id,
+    requested: {
+      case_id: replay.caseId,
+      revision_id: replay.revisionId,
+      revision_number: replay.revisionNumber,
+      dossier_fingerprint: replay.requestedFingerprint,
+      config: replay.requestedConfig,
+    },
+    source: {
+      fixture: REPLAY_FIXTURE,
+      run_id: source.id,
+      case_id: source.case_id,
+      revision_id: source.revision_id,
+      revision_number: source.revision_number,
+      dossier_fingerprint: source.dossier_fingerprint,
+      config: source.config,
+      provider: source.provider,
+      model: source.model,
+      prompt_version: source.prompt_version,
+      report_sha256: template.report?.report_sha256 ?? null,
+      markdown_sha256: template.markdown_sha256 ?? null,
+    },
+    dossier_matches_source: dossierMatches,
+    config_matches_source: configKeys.length === 0,
+    differences,
+  }
+}
+
+const bindCache = new Map<string, CapturedRun>()
+
+/**
+ * The template's resource envelopes addressed under the replay's run ID.
+ * Only top-level ``run_id`` fields change: recorded content (submissions,
+ * report bodies, event data, fingerprints and digests) stays byte-identical,
+ * so every recorded hash keeps its meaning.
+ */
+export function rebind(template: CapturedRun, replay: ReplayRun): CapturedRun {
+  const cached = bindCache.get(replay.id)
+  if (cached) return cached
+  const bound: CapturedRun = {
+    ...template,
+    events: template.events.map((e) => ({ ...e, run_id: replay.id })),
+    agents: template.agents.map((a) => ({ ...a, run_id: replay.id })),
+    submissions: template.submissions.map((s) => ({ ...s, run_id: replay.id })),
+    report: template.report ? { ...template.report, run_id: replay.id } : null,
+  }
+  bindCache.set(replay.id, bound)
+  return bound
 }
 
 export function clearReplayCache() {
-  rewriteCache.clear()
+  bindCache.clear()
 }
 
 function iso(ms: number): string {
@@ -105,7 +237,8 @@ export function materialise(
   now: number,
   pace = DEFAULT_PACE_MS,
 ): Materialised {
-  const tpl = rewrite(template, replay)
+  const tpl = rebind(template, replay)
+  const provenance = replayProvenance(template, replay)
   const timeOf = (index: number) => replay.createdAt + index * pace
   const all = tpl.events.map((event, index) => ({
     ...event,
@@ -286,8 +419,11 @@ export function materialise(
     revision_id: replay.revisionId,
     revision_number: replay.revisionNumber,
     rerun_of: replay.rerunOf,
-    dossier_fingerprint: replay.fingerprint,
-    config: replay.config,
+    // Execution provenance: the dossier and configuration that produced the
+    // recorded outputs. The request is kept separately in the manifest.
+    dossier_fingerprint: final.dossier_fingerprint,
+    config: final.config,
+    manifest: { ...final.manifest, demo_replay: provenance },
     status,
     stage: last.stage,
     termination_reason: terminal
@@ -309,10 +445,10 @@ export function materialise(
     finished_at: terminal ? last.timestamp : null,
     usage: useFinal ? final.usage : null,
     outcome: useFinal
-      ? final.outcome
+      ? { ...final.outcome, demo_replay: true }
       : terminal
         ? { cancellation: 'requested_by_user', demo_replay: true }
-        : {},
+        : { demo_replay: true },
     error_code: useFinal ? final.error_code : null,
     error_message: useFinal ? final.error_message : null,
     cancel_requested_at: cancelEvent ? cancelEvent.timestamp : null,
@@ -329,5 +465,6 @@ export function materialise(
     terminal,
     cancelledByUser,
     template: tpl,
+    provenance,
   }
 }

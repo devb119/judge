@@ -1,0 +1,70 @@
+{
+  "benchmark_case_id": "jb-026",
+  "dataset_version": "1.0.0",
+  "family": "bench-wallet",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "offence-elements",
+    "conflicting-witnesses"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Robbery requires stealing plus violence or threats."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Wallet taken with an alleged threat",
+  "dossier": {
+    "case_id": "fictional-jb-026",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented complainant alleges that the accused took their wallet and threatened them during the taking.",
+        "act": "Criminal Code Act 1899",
+        "section": "409",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1701",
+        "kind": "testimony",
+        "label": "Fictional complainant account",
+        "source": "Invented complainant statement",
+        "excerpt": "He grabbed my wallet and said he would hurt me if I followed him."
+      },
+      {
+        "id": "E-1702",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "I picked up a wallet that was on the bench. I never spoke to anyone."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether violence was threatened at the time of the taking.",
+        "supporting": [
+          "E-1701"
+        ],
+        "contradicting": [
+          "E-1702"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "What distinguishes robbery from stealing under the supplied provisions?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

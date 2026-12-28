@@ -7,6 +7,10 @@ import type {
   CaseDetail,
   CasePage,
   CaseUpdate,
+  Comparability,
+  ConditionCatalogue,
+  DatasetDetail,
+  DatasetSummary,
   DocumentPage,
   EventPage,
   EvidenceRecord,
@@ -14,14 +18,20 @@ import type {
   EvidenceUpsert,
   ExecutionDetail,
   ExecutionSummary,
+  ExperimentDetail,
+  ExperimentPage,
+  ExperimentSpec,
+  ExperimentView,
   HierarchyPage,
   HierarchyRequest,
   InfoResponse,
   LookupRequest,
+  ObservationRecord,
   Overview,
   ProviderInfo,
   ProvisionPage,
   ReportEnvelope,
+  ResultsView,
   RetrievalStatus,
   RevisionCreate,
   RevisionDetail,
@@ -63,6 +73,48 @@ export type RunListParams = Filters<{
   limit: number
   offset: number
 }>
+
+export type UsageBound = {
+  runs: number
+  max_input_tokens: number
+  max_output_tokens: number
+  max_agent_executions: number
+  cost: {
+    basis: 'offline-no-charge' | 'estimated-from-pricing' | 'unknown'
+    amount: number | null
+    currency: string | null
+    pricing_version: string | null
+    note: string
+  }
+  basis: string
+}
+
+/** Dry-run plan (`POST /evaluation/plan`), declared as a plain object. */
+export type ExperimentPlan = {
+  experiment_id: string
+  observations: {
+    position: number
+    observation_id: string
+    condition: string
+    repetition: number
+  }[]
+  spec_sha256: string
+  paid: boolean
+  cases: string[]
+  worst_case: UsageBound
+  calibrated: UsageBound | null
+  problems: string[]
+  warnings: string[]
+  corpus_fingerprint: string
+  validation: Record<string, unknown>
+  [key: string]: unknown
+}
+
+/** Inter-rater agreement; human and synthetic are reported separately. */
+export type AnnotationAgreement = {
+  annotations: { human: number; synthetic: number }
+  [key: string]: unknown
+}
 
 export type Created<T> = { data: T; created: boolean; replayed: boolean }
 
@@ -302,6 +354,110 @@ export function createApi(client: ApiClient) {
       ).data,
     retrievalStatus: (signal?: AbortSignal) =>
       client.get<RetrievalStatus>('/retrieval/status', { signal }),
+
+    /* Scientific evaluation */
+    listDatasets: (signal?: AbortSignal) =>
+      client.get<DatasetSummary[]>('/evaluation/datasets', { signal }),
+    getDataset: (datasetId: string, version: string, signal?: AbortSignal) =>
+      client.get<DatasetDetail>(
+        `/evaluation/datasets/${enc(datasetId)}/${enc(version)}`,
+        { signal },
+      ),
+    evaluationConditions: (signal?: AbortSignal) =>
+      client.get<ConditionCatalogue>('/evaluation/conditions', { signal }),
+    planExperiment: async (spec: ExperimentSpec, signal?: AbortSignal) =>
+      (
+        await client.post<ExperimentPlan>('/evaluation/plan', spec, {
+          signal,
+          timeoutMs: 60_000,
+        })
+      ).data,
+    createExperiment: async (spec: ExperimentSpec) =>
+      (
+        await client.post<ExperimentDetail>('/evaluation/experiments', spec, {
+          timeoutMs: 60_000,
+        })
+      ).data,
+    listExperiments: (
+      params: { limit?: number; offset?: number } = {},
+      signal?: AbortSignal,
+    ) =>
+      client.get<ExperimentPage>('/evaluation/experiments', {
+        query: params,
+        signal,
+      }),
+    getExperiment: (experimentId: string, signal?: AbortSignal) =>
+      client.get<ExperimentView>(
+        `/evaluation/experiments/${enc(experimentId)}`,
+        {
+          signal,
+        },
+      ),
+    listObservations: (experimentId: string, signal?: AbortSignal) =>
+      client.get<ObservationRecord[]>(
+        `/evaluation/experiments/${enc(experimentId)}/observations`,
+        { signal },
+      ),
+    startExperiment: async (
+      experimentId: string,
+      confirmPaidSpecSha256: string | null = null,
+    ) =>
+      (
+        await client.post<ExperimentDetail>(
+          `/evaluation/experiments/${enc(experimentId)}/start`,
+          { confirm_paid_spec_sha256: confirmPaidSpecSha256 },
+        )
+      ).data,
+    cancelExperiment: async (experimentId: string) =>
+      (
+        await client.post<ExperimentDetail>(
+          `/evaluation/experiments/${enc(experimentId)}/cancel`,
+          {},
+        )
+      ).data,
+    excludeObservation: async (
+      experimentId: string,
+      observationId: string,
+      body: { reason: string; decided_by: string },
+    ) =>
+      (
+        await client.post<ObservationRecord>(
+          `/evaluation/experiments/${enc(experimentId)}/observations/${enc(observationId)}/exclusion`,
+          body,
+        )
+      ).data,
+    scoreExperiment: async (experimentId: string) =>
+      (
+        await client.post<ResultsView>(
+          `/evaluation/experiments/${enc(experimentId)}/score`,
+          {},
+          { timeoutMs: 120_000 },
+        )
+      ).data,
+    experimentResults: (experimentId: string, signal?: AbortSignal) =>
+      client.get<ResultsView>(
+        `/evaluation/experiments/${enc(experimentId)}/results`,
+        { signal, timeoutMs: 60_000 },
+      ),
+    exportExperiment: (experimentId: string) =>
+      client.download(
+        `/evaluation/experiments/${enc(experimentId)}/export`,
+        `judge-experiment-${experimentId}.zip`,
+      ),
+    annotationAgreement: (experimentId: string, signal?: AbortSignal) =>
+      client.get<AnnotationAgreement>(
+        `/evaluation/experiments/${enc(experimentId)}/annotations/agreement`,
+        { signal },
+      ),
+    comparability: async (
+      body: { run_ids: string[]; intended: string[] },
+      signal?: AbortSignal,
+    ) =>
+      (
+        await client.post<Comparability>('/evaluation/comparability', body, {
+          signal,
+        })
+      ).data,
   }
 }
 

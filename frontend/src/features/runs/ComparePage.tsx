@@ -1,10 +1,12 @@
 import { useQueries, useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import type { FinalReport, RunDetail } from '../../api/types'
-import { useApi } from '../../app/mode'
+import type { Comparability, FinalReport, RunDetail } from '../../api/types'
+import { useApi, useMode } from '../../app/mode'
 import { RunStatusBadge } from '../../components/status'
 import {
+  Badge,
+  Checkbox,
   EmptyState,
   ErrorState,
   Loading,
@@ -23,8 +25,9 @@ import {
   humanise,
   shortId,
 } from '../../lib/format'
+import { replayOfRun } from '../../lib/replay'
 import { PROFILE_LABELS } from '../../lib/workflow'
-import { ModeBadge, ProviderBadge, useCaseTitles } from './shared'
+import { ModeBadge, ProviderBadge, ReplayBadge, useCaseTitles } from './shared'
 
 type Row = [string, (run: RunDetail, report: FinalReport | null) => ReactNode]
 
@@ -33,6 +36,25 @@ const count = (value: unknown[] | undefined) =>
 
 const ROWS: Row[] = [
   ['Status', (r) => <RunStatusBadge status={r.status} />],
+  [
+    'Provenance',
+    (r) => {
+      const replay = replayOfRun(r)
+      return replay ? (
+        <span>
+          <ReplayBadge />
+          <span className="mt-0.5 block text-xs text-muted">
+            Outputs of recorded run {shortId(replay.source.run_id)}
+            {replay.dossier_matches_source
+              ? ''
+              : '; the dossier differs from the recording'}
+          </span>
+        </span>
+      ) : (
+        'Recorded run (not a replay)'
+      )
+    },
+  ],
   [
     'Revision',
     (r) => (
@@ -168,6 +190,14 @@ export default function ComparePage() {
       {!sameCase && (
         <Notice tone="warning">These runs belong to different cases.</Notice>
       )}
+      {details.some((r) => replayOfRun(r)) && (
+        <Notice tone="warning">
+          At least one run is a demo replay of recorded outputs. Replays are not
+          independent observations and say nothing about how the configuration
+          would behave.
+        </Notice>
+      )}
+      {ids.length >= 2 && <ComparabilityPanel ids={ids} />}
       <Section>
         <Table caption="Run comparison">
           <thead>
@@ -237,5 +267,142 @@ export default function ComparePage() {
         </Section>
       )}
     </div>
+  )
+}
+
+const VERDICT: Record<
+  Comparability['verdict'],
+  { label: string; tone: 'neutral' | 'warning' | 'danger' }
+> = {
+  'identical-configuration': {
+    label: 'Identical recorded configuration',
+    tone: 'neutral',
+  },
+  'differs-only-in-intended': {
+    label: 'Differs only in the intended dimensions',
+    tone: 'neutral',
+  },
+  confounded: { label: 'Confounded', tone: 'warning' },
+  'not-comparable': { label: 'Not comparable', tone: 'danger' },
+}
+
+/**
+ * The backend comparability check: which recorded dimensions differ, and
+ * whether each difference was intended. Sharing a case is never enough.
+ */
+function ComparabilityPanel({ ids }: { ids: string[] }) {
+  const api = useApi()
+  const { mode } = useMode()
+  const [intended, setIntended] = useState<string[]>([])
+  const catalogue = useQuery({
+    queryKey: ['evaluation', 'conditions'],
+    queryFn: ({ signal }) => api.evaluationConditions(signal),
+    enabled: mode === 'connected',
+    staleTime: Infinity,
+  })
+  const check = useQuery({
+    queryKey: ['comparability', ids, intended],
+    queryFn: ({ signal }) =>
+      api.comparability({ run_ids: ids, intended }, signal),
+    enabled: mode === 'connected',
+  })
+  if (mode === 'demo')
+    return (
+      <Notice tone="neutral" title="Comparability check">
+        The comparability check runs on the backend and is available in
+        Connected Mode. Sharing a case does not make runs comparable.
+      </Notice>
+    )
+  const result = check.data
+  return (
+    <Section
+      title="Comparability"
+      description="Recorded dimensions that differ between these runs. Mark the dimensions you meant to vary; every other difference is a confound."
+    >
+      {catalogue.data && (
+        <details className="mb-3">
+          <summary className="cursor-pointer text-sm text-accent">
+            Intended differences ({intended.length})
+          </summary>
+          <fieldset className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <legend className="sr-only">Intended differences</legend>
+            {catalogue.data.comparability_dimensions.map((d) => (
+              <Checkbox
+                key={d}
+                id={`intended-${d}`}
+                label={humanise(d)}
+                checked={intended.includes(d)}
+                onChange={(on) =>
+                  setIntended((x) =>
+                    on ? [...x, d] : x.filter((y) => y !== d),
+                  )
+                }
+              />
+            ))}
+          </fieldset>
+        </details>
+      )}
+      {check.isPending ? (
+        <Loading label="Checking comparability…" />
+      ) : check.isError ? (
+        <ErrorState error={check.error} onRetry={() => check.refetch()} />
+      ) : result ? (
+        <div className="space-y-3" role="status">
+          <p className="text-sm">
+            <Badge tone={VERDICT[result.verdict].tone}>
+              {VERDICT[result.verdict].label}
+            </Badge>{' '}
+            {result.summary}
+          </p>
+          {result.differences.length > 0 && (
+            <Table caption="Differences between runs">
+              <thead>
+                <tr>
+                  <th className={th}>Dimension</th>
+                  <th className={th}>Group</th>
+                  <th className={th}>Classification</th>
+                  <th className={th}>Values</th>
+                </tr>
+              </thead>
+              <tbody>
+                {result.differences.map((d) => (
+                  <tr key={d.dimension}>
+                    <th scope="row" className={`${td} font-medium`}>
+                      {d.label}
+                    </th>
+                    <td className={td}>{humanise(d.group)}</td>
+                    <td className={td}>
+                      <Badge
+                        tone={
+                          d.classification === 'intended'
+                            ? 'neutral'
+                            : 'warning'
+                        }
+                      >
+                        {humanise(d.classification)}
+                      </Badge>
+                    </td>
+                    <td className={`${td} mono text-xs break-all`}>
+                      {d.values
+                        .map((v) =>
+                          typeof v === 'string' ? v : JSON.stringify(v),
+                        )
+                        .join(' | ')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
+          {(result.notes ?? []).length > 0 && (
+            <ul className="list-disc pl-5 text-sm text-muted">
+              {(result.notes ?? []).map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+    </Section>
   )
 }

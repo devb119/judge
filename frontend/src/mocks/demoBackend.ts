@@ -36,6 +36,7 @@ import type {
 import { evaluateRunOptions, configProblems } from '../lib/permissions'
 import {
   capturedConfig,
+  capturedEvaluation,
   capturedLegislation,
   type CapturedRun,
 } from './fixtures'
@@ -596,9 +597,58 @@ export class DemoBackend {
           )
         },
       ],
+      [a === 'evaluation', (x) => this.evaluation(x)],
     ]
     for (const [match, handler] of table) if (match) return handler(ctx)
     throw new HttpError(404, 'not_found', 'Not Found')
+  }
+
+  /* Evaluation: recorded, read-only. Demo Mode never plans, schedules,
+     scores or exports experiments, and recorded outputs are never used as
+     experimental observations. */
+
+  private evaluation(ctx: Ctx): Response {
+    const [, b, c, d, e] = ctx.path
+    const ev = capturedEvaluation
+    const notFound = () => {
+      throw new HttpError(404, 'not_found', 'Not recorded in Demo Mode.')
+    }
+    if (ctx.method !== 'GET')
+      throw new HttpError(
+        403,
+        'demo_read_only',
+        b === 'comparability'
+          ? 'The comparability check runs on the backend. Use Connected Mode.'
+          : 'Demo Mode shows recorded evaluation data only. Planning, starting, scoring, exclusion and export need Connected Mode.',
+      )
+    if (b === 'datasets' && !c) return json(ev.datasets)
+    if (b === 'datasets' && c && d)
+      return json(
+        ev.dataset_details.find((x) => x.dataset_id === c && x.version === d) ??
+          notFound(),
+      )
+    if (b === 'conditions') return json(ev.conditions)
+    if (b === 'experiments' && !c)
+      return json({
+        items: ev.experiments,
+        total: ev.experiments.length,
+        limit: Number(ctx.query.get('limit') ?? 50),
+        offset: 0,
+      })
+    if (b === 'experiments' && c) {
+      if (!ev.views[c]) notFound()
+      if (!d) return json(ev.views[c])
+      if (d === 'observations') return json(ev.observations[c] ?? [])
+      if (d === 'results') return json(ev.results[c])
+      if (d === 'annotations' && e === 'agreement') return json(ev.agreement[c])
+      if (d === 'export')
+        throw new HttpError(
+          403,
+          'demo_read_only',
+          'Export bundles are built by the backend. Use Connected Mode.',
+        )
+    }
+    return notFound()
   }
 
   /* Cases */
@@ -811,17 +861,31 @@ export class DemoBackend {
 
   /* Revisions and evidence */
 
+  /** A recorded source revision, frozen at capture time. */
+  private sourceRevision(caseId: string, revisionId: string) {
+    const source = this.state.sourceRevisions.get(revisionId)
+    return source && source.caseId === caseId ? source : null
+  }
+
   private revision(caseId: string, revisionId: string): RevisionDetail {
-    const found = this.caseState(caseId).revisions.find(
-      (r) => r.id === revisionId,
-    )
-    if (!found) throw new HttpError(404, 'not_found', 'Revision not found.')
-    return found
+    const found = this.state.cases
+      .get(caseId)
+      ?.revisions.find((r) => r.id === revisionId)
+    if (found) return found
+    // Recorded outputs cite their source revision; it stays resolvable.
+    const source = this.sourceRevision(caseId, revisionId)
+    if (source) return source.revision
+    if (!this.state.cases.has(caseId))
+      throw new HttpError(404, 'not_found', 'Case not found.')
+    throw new HttpError(404, 'not_found', 'Revision not found.')
   }
 
   private evidence(caseId: string, revisionId: string, evidenceId?: string) {
     this.revision(caseId, revisionId)
-    const records = this.caseState(caseId).evidence[revisionId] ?? []
+    const records =
+      this.state.cases.get(caseId)?.evidence[revisionId] ??
+      this.sourceRevision(caseId, revisionId)?.evidence ??
+      []
     if (!evidenceId) return json(records)
     const record = records.find((r) => r.evidence_id === evidenceId)
     if (!record) throw new HttpError(404, 'not_found', 'Evidence not found.')
@@ -1113,7 +1177,7 @@ export class DemoBackend {
   /* Runs */
 
   private replayState(replay: ReplayRun): Materialised {
-    const template = this.state.captured.get(replay.template)
+    const template = this.state.sources.get(replay.template)
     if (!template) throw new HttpError(404, 'not_found', 'Run not found.')
     return materialise(template, replay, this.now(), this.pace)
   }
@@ -1373,8 +1437,8 @@ export class DemoBackend {
       caseId,
       revisionId,
       revisionNumber: revision.number,
-      fingerprint: revision.dossier_fingerprint,
-      config: { ...template.detail.config, ...config },
+      requestedFingerprint: revision.dossier_fingerprint,
+      requestedConfig: config,
       createdAt: this.now(),
       cancelAt: null,
       rerunOf,
@@ -1473,7 +1537,12 @@ export class DemoBackend {
 
   private eventsJsonl(runId: string) {
     const run = this.run(runId)
-    const text = run.events.map((e) => JSON.stringify(e)).join('\n') + '\n'
+    // A replay export starts with its provenance so it is never mistaken for
+    // the recorded run's own event log.
+    const lines = run.events.map((e) => JSON.stringify(e))
+    if (run.replay)
+      lines.unshift(JSON.stringify({ demo_replay: run.replay.provenance }))
+    const text = lines.join('\n') + '\n'
     return new Response(text, {
       headers: {
         'Content-Type': 'application/x-ndjson',
@@ -1486,17 +1555,45 @@ export class DemoBackend {
     const run = this.run(runId)
     if (!run.report)
       throw new HttpError(404, 'not_found', 'The run has no report.')
-    return json(run.report)
+    if (!run.replay) return json(run.report)
+    // The report body is the recorded one, unchanged, so report_sha256 still
+    // describes it. The envelope names the source run and the replay.
+    const source = run.replay.provenance.source
+    return json({
+      ...run.report,
+      case_id: source.case_id,
+      revision_id: source.revision_id,
+      dossier_fingerprint: source.dossier_fingerprint,
+      demo_replay: run.replay.provenance,
+    })
   }
 
   private async markdown(runId: string) {
     const run = this.run(runId)
     if (!run.markdown)
       throw new HttpError(404, 'not_found', 'The run has no report.')
-    const sha = run.replay
-      ? await sha256Hex(run.markdown)
-      : (run.markdown_sha256 ?? '')
-    return new Response(run.markdown, {
+    let body = run.markdown
+    let sha = run.markdown_sha256 ?? ''
+    if (run.replay) {
+      // The recorded Markdown follows an explicit replay header. The header
+      // changes the bytes, so the hash sent is of this transformed file and
+      // the recorded hash is quoted separately.
+      const p = run.replay.provenance
+      body = [
+        '<!-- DEMO MODE REPLAY ARTIFACT -->',
+        '> **Demo Mode replay artifact.** The report below is the unchanged recorded report of source run',
+        `> \`${p.source.run_id}\` (dossier fingerprint \`${p.source.dossier_fingerprint}\`), produced by the offline mock provider.`,
+        `> Recorded Markdown SHA-256: \`${p.source.markdown_sha256 ?? 'not recorded'}\`. This file, with this header, has a different hash.`,
+        p.dossier_matches_source
+          ? '> The requested revision has the same dossier fingerprint as the recorded run.'
+          : `> The requested revision (\`${p.requested.dossier_fingerprint}\`) differs from the recorded dossier: these outputs were not produced from it.`,
+        '> Not an independent observation; excluded from scientific evaluation.',
+        '',
+        run.markdown,
+      ].join('\n')
+      sha = await sha256Hex(body)
+    }
+    return new Response(body, {
       headers: {
         'Content-Type': 'text/markdown; charset=utf-8',
         'Content-Disposition': `attachment; filename="run-${runId}-report.md"`,
@@ -1514,7 +1611,13 @@ export class DemoBackend {
         'Demo Mode has no recorded bundle for a replay that did not finish.',
       )
     }
-    return new Response(JSON.stringify(run.bundle, null, 2), {
+    const payload = run.replay
+      ? {
+          demo_replay: run.replay.provenance,
+          recorded_bundle: run.bundle,
+        }
+      : run.bundle
+    return new Response(JSON.stringify(payload, null, 2), {
       headers: {
         'Content-Type': 'application/json',
         'Content-Disposition': `attachment; filename="run-${runId}-bundle.json"`,

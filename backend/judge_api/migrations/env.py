@@ -3,6 +3,7 @@ import asyncio
 from alembic import context
 from sqlalchemy import Connection
 
+import judge_api.evaluation.models  # noqa: F401 - registers Phase 9 tables
 import judge_api.persistence.models  # noqa: F401 - registers Phase 7 tables
 from judge_api.database import create_database_engine
 from judge_api.rag.models import LegalBase

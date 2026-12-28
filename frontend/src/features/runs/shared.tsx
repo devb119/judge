@@ -1,12 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { RunSummary } from '../../api/types'
-import { useApi } from '../../app/mode'
+import { useApi, useMode } from '../../app/mode'
 import { RunStatusBadge } from '../../components/status'
 import { Badge, Table, td, th } from '../../components/ui'
 import { formatDateTime, shortId } from '../../lib/format'
+import { replayOfRun } from '../../lib/replay'
 import { PROFILE_LABELS, stageLabel } from '../../lib/workflow'
 
 /** Case titles for labelling runs (one page of the newest 500 cases). */
@@ -18,6 +19,36 @@ export function useCaseTitles(): Map<string, string> {
     staleTime: 30_000,
   })
   return new Map((query.data?.items ?? []).map((c) => [c.id, c.title]))
+}
+
+/**
+ * IDs of demo replays among the given runs. Run summaries carry no manifest,
+ * so Demo Mode reads the (in-browser) run details; the connected backend
+ * never produces replays and makes no extra requests.
+ */
+export function useReplayIds(ids: string[]): Set<string> {
+  const api = useApi()
+  const { mode } = useMode()
+  const details = useQueries({
+    queries: (mode === 'demo' ? ids : []).map((id) => ({
+      queryKey: ['run', id],
+      queryFn: ({ signal }: { signal: AbortSignal }) => api.getRun(id, signal),
+    })),
+  })
+  return new Set(
+    details.flatMap((q) => (q.data && replayOfRun(q.data) ? [q.data.id] : [])),
+  )
+}
+
+export function ReplayBadge() {
+  return (
+    <Badge
+      tone="warning"
+      title="Recorded outputs replayed in Demo Mode; excluded from scientific evaluation."
+    >
+      Demo replay
+    </Badge>
+  )
 }
 
 export function ModeBadge({ mode }: { mode: string }) {
@@ -71,6 +102,7 @@ export function RunTable({
   }
   actions?: (run: RunSummary) => ReactNode
 }) {
+  const replays = useReplayIds(runs.map((r) => r.id))
   return (
     <Table caption={caption}>
       <thead>
@@ -122,6 +154,11 @@ export function RunTable({
                 >
                   {shortId(run.id)}
                 </Link>
+                {replays.has(run.id) && (
+                  <span className="mt-0.5 block">
+                    <ReplayBadge />
+                  </span>
+                )}
                 {run.rerun_of && (
                   <span className="block text-xs text-subtle">
                     rerun of {shortId(run.rerun_of)}

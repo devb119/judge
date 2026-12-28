@@ -231,39 +231,99 @@ def worker_status(request: Request) -> ComponentStatus:
     return component("worker", "ok", "The background worker is polling.", **details)
 
 
-def provider_status(request: Request) -> list[ComponentStatus]:
+def provider_status(
+    request: Request, retrieval: ComponentStatus | None = None
+) -> list[ComponentStatus]:
+    """Configuration facts only. No provider request is ever made here, so
+    live verification is always reported as not verified by this endpoint."""
     settings = request.app.state.settings
-    openai_ready = (
-        settings.llm_openai_api_key is not None
-        and settings.workflow_allow_remote_generation
-    )
+    credentials = settings.llm_openai_api_key is not None
+    permitted = settings.workflow_allow_remote_generation
+    token = settings.execution_token is not None
+    model = settings.llm_model
+    remote_ready = credentials and permitted and token and bool(model)
+    missing = [
+        label
+        for label, ok in (
+            ("credentials", credentials),
+            ("server permission (JUDGE_WORKFLOW_ALLOW_REMOTE_GENERATION)", permitted),
+            ("execution token", token),
+            ("model (JUDGE_LLM_MODEL)", bool(model)),
+        )
+        if not ok
+    ]
     generation = component(
         "generation",
         "ok",
-        "The deterministic mock provider is available offline."
+        "The deterministic mock provider is available offline. "
         + (
-            " Remote OpenAI generation is enabled for eligible public fictional "
-            "cases with consent and the execution token."
-            if openai_ready
-            else " Remote generation is not enabled."
+            "Remote OpenAI generation is configured for eligible public fictional "
+            "cases with consent and the execution token; it has not been verified "
+            "by this status check."
+            if remote_ready
+            else "Remote generation is not ready: missing " + ", ".join(missing) + "."
         ),
         mock=True,
-        openai_configured=settings.llm_openai_api_key is not None,
-        openai_enabled=settings.workflow_allow_remote_generation,
-        default_model=settings.llm_model,
+        default_provider=settings.llm_provider,
+        openai_configured=credentials,
+        credentials_available=credentials,
+        openai_enabled=permitted,
+        remote_permitted=permitted,
+        execution_token_configured=token,
+        default_model=model,
+        remote_ready=remote_ready,
+        live_verified=False,
+        live_verification="not verified: status checks never call providers",
     )
+    provider = settings.rag_provider
+    embedding_credentials = settings.rag_openai_api_key is not None
     remote_embedding = settings.workflow_allow_remote_embedding
+    details = (retrieval.details if retrieval else {}) or {}
+    chunks = details.get("chunks")
+    pending = details.get("pending_embeddings")
+    if provider == "none" or chunks in (None, 0):
+        compatible: bool | None = None if provider != "none" else False
+    else:
+        compatible = pending == 0
+    complete = bool(
+        compatible and details.get("built_versions") == details.get("corpus_versions")
+    )
+    if provider == "none":
+        state, summary = "disabled", "No embedding provider; retrieval is lexical."
+    elif compatible is None:
+        state, summary = (
+            "unknown",
+            f"{provider} embeddings are configured; index coverage is unknown "
+            "until the database and chunks are available.",
+        )
+    elif not compatible:
+        state, summary = (
+            "degraded",
+            f"{pending} chunks lack {provider} embeddings for the configured "
+            "space; semantic and hybrid retrieval fall back or report gaps.",
+        )
+    else:
+        state, summary = (
+            "ok",
+            {
+                "mock": "Offline mock embeddings cover the index. They are for "
+                "development and are not evidence of semantic relevance.",
+                "openai": "OpenAI embeddings cover the index; remote query "
+                "embedding needs separate consent.",
+            }[provider],
+        )
     embedding = component(
         "embedding",
-        "ok" if settings.rag_provider != "none" else "disabled",
-        {
-            "none": "No embedding provider; retrieval is lexical.",
-            "mock": "Offline mock embeddings for development.",
-            "openai": "OpenAI embeddings; remote requests need separate consent.",
-        }[settings.rag_provider],
-        provider=settings.rag_provider,
+        state,
+        summary,
+        provider=provider,
+        credentials_available=embedding_credentials if provider == "openai" else None,
+        openai_configured=embedding_credentials,
         remote_embedding_enabled=remote_embedding,
-        openai_configured=settings.rag_openai_api_key is not None,
+        remote_permitted=remote_embedding if provider == "openai" else None,
+        compatible_index=compatible,
+        index_coverage_complete=complete,
+        live_verified=False,
     )
     return [generation, embedding]
 
@@ -284,7 +344,8 @@ async def system_status(request: Request) -> SystemStatus:
     components = [component("api", "ok", "The API process is serving requests.")]
     components += await probe_database(request)
     components.append(worker_status(request))
-    components += provider_status(request)
+    retrieval = next((c for c in components if c.name == "retrieval"), None)
+    components += provider_status(request, retrieval)
     settings = request.app.state.settings
     return SystemStatus(
         status=overall(components),

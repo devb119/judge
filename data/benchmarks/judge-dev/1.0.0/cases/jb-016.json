@@ -1,0 +1,78 @@
+{
+  "benchmark_case_id": "jb-016",
+  "dataset_version": "1.0.0",
+  "family": "gutter-invoice",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "offence-elements",
+    "competing-interpretations"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Dishonesty is contested; documentary evidence matters."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Invoice for undone guttering work",
+  "dossier": {
+    "case_id": "fictional-jb-016",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented company alleges that a contractor obtained payment by submitting an invoice for work that was not done.",
+        "act": "Criminal Code Act 1899",
+        "section": "408C",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-901",
+        "kind": "document",
+        "label": "Fictional invoice",
+        "source": "Invented contractor invoice",
+        "excerpt": "Invoice 0042: replacement of guttering, 2,400 dollars, marked as completed."
+      },
+      {
+        "id": "E-902",
+        "kind": "document",
+        "label": "Fictional site inspection",
+        "source": "Invented inspection report",
+        "excerpt": "Inspection found the original guttering still in place with no sign of replacement."
+      },
+      {
+        "id": "E-903",
+        "kind": "testimony",
+        "label": "Fictional contractor account",
+        "source": "Invented record of interview",
+        "excerpt": "The invoice was sent by mistake by my office manager before the job was booked."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether the invoice was submitted dishonestly.",
+        "supporting": [
+          "E-901",
+          "E-902"
+        ],
+        "contradicting": [
+          "E-903"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "What must be shown for fraud on these facts, and how may the documents be used?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

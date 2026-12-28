@@ -1,4 +1,4 @@
-# JUDGE API reference (Phases 7 and 8)
+# JUDGE API reference (Phases 7–9)
 
 All routes are versioned under `/api/v1`. The generated OpenAPI schema at `/openapi.json` (interactive docs at `/docs`) is the authoritative contract. This guide explains the behaviour behind it. For the data model and lifecycle, see [case management](CASE_MANAGEMENT.md).
 
@@ -202,6 +202,30 @@ curl -s -X POST $API/runs/$RUN/rerun -H 'Content-Type: application/json' \
 ```
 
 In this example run the 12 agent executions were evidence, legal research, prosecution and defence initial submissions; a preliminary Judge analysis; two clarification answers and a clarification review; two rebuttals; deterministic verification; and the final Judge synthesis. The 76 events comprised 12 `agent.started`/`agent.completed` pairs, 11 `submission.created`, 9 stage start/completion pairs, 8 `budget.updated` and the clarification, rebuttal and verification events.
+
+## Scientific evaluation
+
+Phase 9 routes live under `/api/v1/evaluation`, behind the same access boundary as cases and runs. Full details are in [EVALUATION.md](EVALUATION.md#api).
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /evaluation/datasets` | Dataset versions with counts, annotation statuses and fingerprints |
+| `GET /evaluation/datasets/{id}/{version}` | Dataset detail and case inputs; labels are never served |
+| `GET /evaluation/conditions` | Conditions, unimplemented ablations and comparability dimensions |
+| `POST /evaluation/plan` | Dry run of an `ExperimentSpec`; nothing is written |
+| `POST /evaluation/experiments` | Create an experiment (`201`); a rejected plan returns `422` with its problems |
+| `GET /evaluation/experiments`, `GET /evaluation/experiments/{id}` | List; detail with usage |
+| `GET /evaluation/experiments/{id}/observations` | Every observation, including failed, excluded and not-run ones |
+| `POST /evaluation/experiments/{id}/start` | Start or resume scheduling (`202`). A paid experiment needs the execution token (`403` otherwise) and `confirm_paid_spec_sha256` equal to the specification SHA-256 (`409` otherwise) |
+| `POST /evaluation/experiments/{id}/cancel` | Stop scheduling and cancel queued or running runs |
+| `POST /evaluation/experiments/{id}/observations/{oid}/exclusion` | Record a permanent exclusion with `reason` (10+ characters) and `decided_by` |
+| `POST /evaluation/experiments/{id}/score` | Score finished observations into a new immutable score set (`409` while running) |
+| `GET /evaluation/experiments/{id}/results` | Latest score set and its deterministic analysis |
+| `GET /evaluation/experiments/{id}/export` | Reproducibility bundle (`application/zip`) |
+| `GET /evaluation/experiments/{id}/annotations/agreement` | Agreement, human and synthetic separate |
+| `POST /evaluation/comparability` | `{run_ids, intended}` → verdict, differences classified as intended or confounding, unrecorded dimensions and notes |
+
+`GET /system/status` reports `generation` and `embedding` components with separate facts: configured, enabled, credentials available, remote permitted, execution token configured, compatible index, index coverage complete and `live_verified` (always false until an authorised live check exists). It never calls a provider.
 
 ## Browser use (Phase 8)
 

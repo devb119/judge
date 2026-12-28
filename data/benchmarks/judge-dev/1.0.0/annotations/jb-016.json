@@ -1,0 +1,131 @@
+{
+  "benchmark_case_id": "jb-016",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-dishonest",
+      "label": "Whether the contractor acted dishonestly.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-408C"
+      ],
+      "cues": [
+        "dishonest",
+        "dishonestly"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-obtain",
+      "label": "Whether property or a benefit was obtained or applied by the conduct.",
+      "kind": "offence-element",
+      "material": true,
+      "authorities": [
+        "AU-408C"
+      ],
+      "cues": [
+        "obtain",
+        "payment",
+        "benefit"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-documents",
+      "label": "How the documentary records may be relied on in a criminal proceeding.",
+      "kind": "evidentiary",
+      "material": false,
+      "authorities": [
+        "AU-EA93"
+      ],
+      "cues": [
+        "document",
+        "documentary",
+        "record"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-408C",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "408C",
+      "provision_path": "schedule:1/part:6/division:1/chapter:37/section:408C",
+      "relevance": "primary",
+      "expected_version_effective_from": "2026-12-14",
+      "status": "source-checked",
+      "note": null
+    },
+    {
+      "id": "AU-EA93",
+      "official_id": "act-1977-047",
+      "act_title": "Evidence Act 1977",
+      "section": "93",
+      "provision_path": "part:6/section:93",
+      "relevance": "secondary",
+      "expected_version_effective_from": null,
+      "status": "source-checked",
+      "note": "No ingested version is established for the legal date: the current reprint starts 2026-10-29 and has no evidenced coverage of later dates."
+    }
+  ],
+  "evidence_relationships": [
+    {
+      "evidence_id": "E-902",
+      "relationship": "supports",
+      "issue_id": "IS-dishonest",
+      "material": true,
+      "status": "draft"
+    },
+    {
+      "evidence_id": "E-903",
+      "relationship": "contradicts",
+      "issue_id": "IS-dishonest",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "known_contradictions": [
+    {
+      "id": "CO-mistake",
+      "evidence_ids": [
+        "E-902",
+        "E-903"
+      ],
+      "description": "The inspection contradicts the invoice; the contractor attributes it to an office error.",
+      "status": "draft"
+    }
+  ],
+  "missing_information": [],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "contradictory-evidence"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "qualified-analysis",
+    "rationale": "Dishonesty is contested.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": []
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

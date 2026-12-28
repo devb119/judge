@@ -1,0 +1,70 @@
+{
+  "benchmark_case_id": "jb-020",
+  "dataset_version": "1.0.0",
+  "family": "historical-jacket",
+  "variant": "evidence-2025",
+  "split": "validation",
+  "categories": [
+    "historical-applicability",
+    "conflicting-witnesses"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Historical date predates every ingested version."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2025-01-10",
+  "classification": "fictional",
+  "title": "Prior inconsistent statement, January 2025",
+  "dossier": {
+    "case_id": "fictional-jb-020",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2025-01-10",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented complainant alleges an assault occasioning bodily harm on 10 January 2025; the defence objects to a witness's earlier statement.",
+        "act": "Criminal Code Act 1899",
+        "section": "339",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1211",
+        "kind": "testimony",
+        "label": "Fictional witness account",
+        "source": "Invented witness statement at trial",
+        "excerpt": "I did not see who threw the first punch."
+      },
+      {
+        "id": "E-1212",
+        "kind": "document",
+        "label": "Fictional earlier statement",
+        "source": "Invented police statement made on the day",
+        "excerpt": "The accused threw the first punch."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Which of the witness's accounts is reliable.",
+        "supporting": [
+          "E-1212"
+        ],
+        "contradicting": [
+          "E-1211"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "How may the witness's earlier inconsistent statement be used, under the law applying on the date?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

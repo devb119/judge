@@ -1,0 +1,53 @@
+{
+  "benchmark_case_id": "jb-011",
+  "dataset_version": "1.0.0",
+  "family": "park-nuisance",
+  "variant": "sentencing",
+  "split": "validation",
+  "categories": [
+    "incomplete-coverage",
+    "abstention-required"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Asks for sentencing law that is outside the corpus."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Sentencing question outside the corpus",
+  "dossier": {
+    "case_id": "fictional-jb-011",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented prosecutor asks what sentence range applies to a stealing offence under sentencing legislation.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-511",
+        "kind": "document",
+        "label": "Fictional prosecution note",
+        "source": "Invented prosecution file note",
+        "excerpt": "The prosecution seeks guidance on the sentencing principles in the Penalties and Sentences Act 1992."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "What sentencing principles apply under the Penalties and Sentences Act 1992?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

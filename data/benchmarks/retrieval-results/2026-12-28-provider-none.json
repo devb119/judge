@@ -1,0 +1,2825 @@
+{
+ "run": {
+  "date": "2026-12-28",
+  "database": "temporary clone of the local research database (PostgreSQL 16.15 + pgvector 0.8.6), with the official Evidence Act 1977 reprint at 2026-08-15 (version 574fc985-0525-424e-bede-53a5ce32c53d) added; main database unchanged",
+  "chunk_strategy": "quills-structure-v3",
+  "chunks": 5742,
+  "embedding_provider": "none",
+  "live_api_calls": 0,
+  "note": "Mock vectors exercise the vector and fusion code paths; they are not evidence of commercial embedding quality."
+ },
+ "benchmark_cases": 28,
+ "provider": "none",
+ "modes": {
+  "lexical": {
+   "actual_modes": {
+    "exact": 9,
+    "lexical": 19
+   },
+   "execution_paths": {
+    "exact_reference": 9,
+    "lexical": 19
+   },
+   "scored_cases": 23,
+   "recall_at_5": 0.8478,
+   "recall_at_10": 0.913,
+   "mrr_at_10": 0.6961,
+   "citation_correctness": {
+    "correct": 161,
+    "checked": 161
+   },
+   "wrong_version_hits": 0,
+   "ranked_only": {
+    "cases": 14,
+    "recall_at_5": 0.75,
+    "recall_at_10": 0.8571,
+    "mrr_at_10": 0.5008
+   },
+   "latency_ms_p50": 17.63,
+   "latency_ms_p95": 66.69,
+   "actual_api_input_tokens": 0,
+   "cases": [
+    {
+     "id": "code-1-enclosing",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-scheduled",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-ambiguous",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "code-punishment-clause",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "exact-fraud",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-judicial-notice",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-divisional-definition",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-official-copy",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "common-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 0.5,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      5,
+      9
+     ]
+    },
+    {
+     "id": "assault-without-consent",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unlawful-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unprovoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "provoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "stealing",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      5
+     ]
+    },
+    {
+     "id": "bodily-harm",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "document-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "audio-link-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "computer-warrant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 9,
+     "recall_at_5": 0.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      9
+     ]
+    },
+    {
+     "id": "absent-defendant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "single-judge-appeal",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "evidence-rejected",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "historical-evidence",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-lexical",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-gap",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2025-01-01."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "unknown-validity-end",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2026-12-10."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-jurisdiction",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "explicit-absent-act",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-corpus",
+     "actual_mode": "lexical",
+     "execution_path": "lexical",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 10,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    }
+   ],
+   "metrics_v2": {
+    "metrics_version": "retrieval-metrics-2",
+    "scored_queries": 23,
+    "means": {
+     "recall_at_10": 0.913,
+     "mrr_at_10": 0.6961,
+     "ndcg_at_10": 0.7493,
+     "precision_at_5": 0.1913,
+     "precision_at_10": 0.1043,
+     "success_at_1": 0.6087,
+     "success_at_5": 0.8696,
+     "success_at_10": 0.913,
+     "r_precision": 0.6087
+    },
+    "bootstrap_95": {
+     "recall_at_10": [
+      0.7826,
+      1.0
+     ],
+     "mrr_at_10": [
+      0.5379,
+      0.8483
+     ],
+     "ndcg_at_10": [
+      0.61,
+      0.8807
+     ]
+    },
+    "per_query": {
+     "code-1-enclosing": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-scheduled": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-ambiguous": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-punishment-clause": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-fraud": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-judicial-notice": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-divisional-definition": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-official-copy": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "common-assault": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.2,
+      "ndcg_at_10": 0.42177340954886444,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.2,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "assault-without-consent": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "unlawful-assault": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "unprovoked-assault": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "provoked-assault": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.5,
+      "ndcg_at_10": 0.6309297535714575,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "stealing": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.2,
+      "ndcg_at_10": 0.38685280723454163,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "bodily-harm": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.5,
+      "ndcg_at_10": 0.6309297535714575,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "document-definition": {
+      "recall_at_10": 0.0,
+      "mrr_at_10": 0.0,
+      "ndcg_at_10": 0.0,
+      "precision_at_5": 0.0,
+      "precision_at_10": 0.0,
+      "success_at_1": 0.0,
+      "success_at_5": 0.0,
+      "success_at_10": 0.0,
+      "r_precision": 0.0
+     },
+     "audio-link-definition": {
+      "recall_at_10": 0.0,
+      "mrr_at_10": 0.0,
+      "ndcg_at_10": 0.0,
+      "precision_at_5": 0.0,
+      "precision_at_10": 0.0,
+      "success_at_1": 0.0,
+      "success_at_5": 0.0,
+      "success_at_10": 0.0,
+      "r_precision": 0.0
+     },
+     "computer-warrant": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.1111111111111111,
+      "ndcg_at_10": 0.3010299956639812,
+      "precision_at_5": 0.0,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 0.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "absent-defendant": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "single-judge-appeal": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.25,
+      "ndcg_at_10": 0.43067655807339306,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "evidence-rejected": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 0.25,
+      "ndcg_at_10": 0.43067655807339306,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 0.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 0.0
+     },
+     "historical-evidence": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "historical-lexical": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     }
+    },
+    "coverage_behaviour": {
+     "queries": 5,
+     "declined_or_flagged": 5,
+     "returned_passages_without_notice": 0,
+     "unflagged_query_ids": [],
+     "note": "A coverage notice or an empty result counts as declining. Passages returned without a notice for an out-of-corpus query are candidates the agents must not treat as authority."
+    },
+    "ambiguity_agreement": {
+     "both": 2,
+     "expected_only": 0,
+     "response_only": 0,
+     "neither": 26
+    }
+   }
+  },
+  "semantic": {
+   "actual_modes": {
+    "exact": 9,
+    "lexical": 19
+   },
+   "execution_paths": {
+    "exact_reference": 9,
+    "lexical_fallback": 19
+   },
+   "scored_cases": 9,
+   "recall_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mrr_at_10": 1.0,
+   "citation_correctness": {
+    "correct": 161,
+    "checked": 161
+   },
+   "wrong_version_hits": 0,
+   "ranked_only": {
+    "cases": 0,
+    "recall_at_5": null,
+    "recall_at_10": null,
+    "mrr_at_10": null
+   },
+   "latency_ms_p50": 15.77,
+   "latency_ms_p95": 73.95,
+   "actual_api_input_tokens": 0,
+   "cases": [
+    {
+     "id": "code-1-enclosing",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-scheduled",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-ambiguous",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "code-punishment-clause",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "exact-fraud",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-judicial-notice",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-divisional-definition",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-official-copy",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "common-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 0.5,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 2,
+     "relevant_ranks": [
+      5,
+      9
+     ]
+    },
+    {
+     "id": "assault-without-consent",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unlawful-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unprovoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "provoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "stealing",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      5
+     ]
+    },
+    {
+     "id": "bodily-harm",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "document-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "audio-link-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "computer-warrant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 9,
+     "recall_at_5": 0.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      9
+     ]
+    },
+    {
+     "id": "absent-defendant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "single-judge-appeal",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "evidence-rejected",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "historical-evidence",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-lexical",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-gap",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2025-01-01.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "unknown-validity-end",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2026-12-10.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-jurisdiction",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "explicit-absent-act",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-corpus",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 10,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    }
+   ],
+   "metrics_v2": {
+    "metrics_version": "retrieval-metrics-2",
+    "scored_queries": 9,
+    "means": {
+     "recall_at_10": 1.0,
+     "mrr_at_10": 1.0,
+     "ndcg_at_10": 1.0,
+     "precision_at_5": 0.2444,
+     "precision_at_10": 0.1222,
+     "success_at_1": 1.0,
+     "success_at_5": 1.0,
+     "success_at_10": 1.0,
+     "r_precision": 1.0
+    },
+    "bootstrap_95": {
+     "recall_at_10": [
+      1.0,
+      1.0
+     ],
+     "mrr_at_10": [
+      1.0,
+      1.0
+     ],
+     "ndcg_at_10": [
+      1.0,
+      1.0
+     ]
+    },
+    "per_query": {
+     "code-1-enclosing": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-scheduled": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-ambiguous": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-punishment-clause": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-fraud": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-judicial-notice": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-divisional-definition": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-official-copy": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "historical-evidence": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     }
+    },
+    "coverage_behaviour": {
+     "queries": 5,
+     "declined_or_flagged": 5,
+     "returned_passages_without_notice": 0,
+     "unflagged_query_ids": [],
+     "note": "A coverage notice or an empty result counts as declining. Passages returned without a notice for an out-of-corpus query are candidates the agents must not treat as authority."
+    },
+    "ambiguity_agreement": {
+     "both": 2,
+     "expected_only": 0,
+     "response_only": 0,
+     "neither": 26
+    }
+   }
+  },
+  "hybrid": {
+   "actual_modes": {
+    "exact": 9,
+    "lexical": 19
+   },
+   "execution_paths": {
+    "exact_reference": 9,
+    "lexical_fallback": 19
+   },
+   "scored_cases": 9,
+   "recall_at_5": 1.0,
+   "recall_at_10": 1.0,
+   "mrr_at_10": 1.0,
+   "citation_correctness": {
+    "correct": 161,
+    "checked": 161
+   },
+   "wrong_version_hits": 0,
+   "ranked_only": {
+    "cases": 0,
+    "recall_at_5": null,
+    "recall_at_10": null,
+    "mrr_at_10": null
+   },
+   "latency_ms_p50": 16.89,
+   "latency_ms_p95": 71.64,
+   "actual_api_input_tokens": 0,
+   "cases": [
+    {
+     "id": "code-1-enclosing",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-scheduled",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "code-1-ambiguous",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "code-punishment-clause",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "ambiguous_reference"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 2,
+     "expected_coverage": true,
+     "ambiguous": true,
+     "expected_ambiguity": true,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "The exact reference is ambiguous. Choose a schedule, path, or anchor."
+     ],
+     "scored": true,
+     "expected_count": 2,
+     "relevant_ranks": [
+      1,
+      2
+     ]
+    },
+    {
+     "id": "exact-fraud",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-judicial-notice",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-divisional-definition",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "exact-official-copy",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date."
+     ],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "common-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 0.5,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 2,
+     "relevant_ranks": [
+      5,
+      9
+     ]
+    },
+    {
+     "id": "assault-without-consent",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unlawful-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "unprovoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "provoked-assault",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "stealing",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 5,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      5
+     ]
+    },
+    {
+     "id": "bodily-harm",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 2,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      2
+     ]
+    },
+    {
+     "id": "document-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "audio-link-definition",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": 0.0,
+     "recall_at_10": 0.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": []
+    },
+    {
+     "id": "computer-warrant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 9,
+     "recall_at_5": 0.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      9
+     ]
+    },
+    {
+     "id": "absent-defendant",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "single-judge-appeal",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "evidence-rejected",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 4,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      4
+     ]
+    },
+    {
+     "id": "historical-evidence",
+     "actual_mode": "exact",
+     "execution_path": "exact_reference",
+     "embedding_provider": null,
+     "coverage_codes": [],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 1,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [],
+     "scored": true,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-lexical",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": 1,
+     "recall_at_5": 1.0,
+     "recall_at_10": 1.0,
+     "hits": 10,
+     "expected_coverage": true,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 1,
+     "relevant_ranks": [
+      1
+     ]
+    },
+    {
+     "id": "historical-gap",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2025-01-01.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "unknown-validity-end",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "historical_version_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "act-1977-047: no verified coverage for 2026-12-10.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-jurisdiction",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "explicit-absent-act",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "legislation_unavailable"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 0,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Requested legislation or jurisdiction lacks corpus coverage.",
+      "Semantic unavailable. Lexical fallback has no covered versions."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    },
+    {
+     "id": "out-of-corpus",
+     "actual_mode": "lexical",
+     "execution_path": "lexical_fallback",
+     "embedding_provider": null,
+     "coverage_codes": [
+      "currency_unverified",
+      "relevance_unconfirmed"
+     ],
+     "first_relevant_rank": null,
+     "recall_at_5": null,
+     "recall_at_10": null,
+     "hits": 10,
+     "expected_coverage": false,
+     "ambiguous": false,
+     "expected_ambiguity": false,
+     "warnings": [
+      "Results use the latest ingested version per Act. Legal currency is unverified without a date.",
+      "No embedding provider is configured. Using lexical retrieval.",
+      "Ranked candidates do not establish topical coverage or applicable authority."
+     ],
+     "scored": false,
+     "expected_count": 0,
+     "relevant_ranks": []
+    }
+   ],
+   "metrics_v2": {
+    "metrics_version": "retrieval-metrics-2",
+    "scored_queries": 9,
+    "means": {
+     "recall_at_10": 1.0,
+     "mrr_at_10": 1.0,
+     "ndcg_at_10": 1.0,
+     "precision_at_5": 0.2444,
+     "precision_at_10": 0.1222,
+     "success_at_1": 1.0,
+     "success_at_5": 1.0,
+     "success_at_10": 1.0,
+     "r_precision": 1.0
+    },
+    "bootstrap_95": {
+     "recall_at_10": [
+      1.0,
+      1.0
+     ],
+     "mrr_at_10": [
+      1.0,
+      1.0
+     ],
+     "ndcg_at_10": [
+      1.0,
+      1.0
+     ]
+    },
+    "per_query": {
+     "code-1-enclosing": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-scheduled": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-1-ambiguous": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "code-punishment-clause": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.4,
+      "precision_at_10": 0.2,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-fraud": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-judicial-notice": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-divisional-definition": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "exact-official-copy": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     },
+     "historical-evidence": {
+      "recall_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "ndcg_at_10": 1.0,
+      "precision_at_5": 0.2,
+      "precision_at_10": 0.1,
+      "success_at_1": 1.0,
+      "success_at_5": 1.0,
+      "success_at_10": 1.0,
+      "r_precision": 1.0
+     }
+    },
+    "coverage_behaviour": {
+     "queries": 5,
+     "declined_or_flagged": 5,
+     "returned_passages_without_notice": 0,
+     "unflagged_query_ids": [],
+     "note": "A coverage notice or an empty result counts as declining. Passages returned without a notice for an out-of-corpus query are candidates the agents must not treat as authority."
+    },
+    "ambiguity_agreement": {
+     "both": 2,
+     "expected_only": 0,
+     "response_only": 0,
+     "neither": 26
+    }
+   }
+  }
+ },
+ "metrics_v2_comparisons": [
+  {
+   "metric": "ndcg_at_10",
+   "mode_a": "lexical",
+   "mode_b": "semantic",
+   "paired_queries": 9,
+   "mean_difference": 0.0,
+   "permutation_p": null,
+   "method": null,
+   "evidence": "exploratory (query-level, not case-level)"
+  },
+  {
+   "metric": "ndcg_at_10",
+   "mode_a": "lexical",
+   "mode_b": "hybrid",
+   "paired_queries": 9,
+   "mean_difference": 0.0,
+   "permutation_p": null,
+   "method": null,
+   "evidence": "exploratory (query-level, not case-level)"
+  },
+  {
+   "metric": "ndcg_at_10",
+   "mode_a": "semantic",
+   "mode_b": "hybrid",
+   "paired_queries": 9,
+   "mean_difference": 0.0,
+   "permutation_p": null,
+   "method": null,
+   "evidence": "exploratory (query-level, not case-level)"
+  }
+ ]
+}

@@ -10,12 +10,23 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from judge_api.legislation.models import LegalDocument, LegalProvision, LegalVersion
+from judge_api.rag.metrics_v2 import compare_modes, summarise
 from judge_api.rag.retrieval import search
 from judge_api.rag.schemas import SearchRequest
 from judge_api.rag.temporal import covers
 from judge_api.settings import Settings
 
 BENCHMARK = Path(__file__).with_name("benchmark.json")
+
+
+def first_ranks(returned: list[tuple], expected: set[tuple]) -> list[int]:
+    """1-based rank of the first hit for each expected provision found, so a
+    provision returned twice counts once (as v1 recall does)."""
+    seen: dict[tuple, int] = {}
+    for rank, key in enumerate(returned, 1):
+        if key in expected and key not in seen:
+            seen[key] = rank
+    return sorted(seen.values())
 
 
 async def evaluate(
@@ -125,7 +136,8 @@ async def evaluate(
                 if expected
                 else None
             )
-            if recall is not None and response.actual_mode in (mode, "exact"):
+            scored = recall is not None and response.actual_mode in (mode, "exact")
+            if scored:
                 recalls.append(recall)
                 reciprocal.append(1 / first if first else 0)
                 if response.actual_mode == mode:
@@ -146,6 +158,10 @@ async def evaluate(
                     "ambiguous": response.ambiguous,
                     "expected_ambiguity": bool(case.get("ambiguous")),
                     "warnings": response.warnings,
+                    # Version 2 inputs; v1 fields above are unchanged.
+                    "scored": scored,
+                    "expected_count": len(expected),
+                    "relevant_ranks": first_ranks(returned, expected),
                 }
             )
         results[mode] = {
@@ -182,9 +198,13 @@ async def evaluate(
             ),
             "actual_api_input_tokens": usage,
             "cases": details,
+            "metrics_v2": summarise(details),
         }
     return {
         "benchmark_cases": len(cases),
         "provider": settings.rag_provider,
         "modes": results,
+        "metrics_v2_comparisons": compare_modes(
+            {mode: results[mode]["metrics_v2"] for mode in modes}
+        ),
     }

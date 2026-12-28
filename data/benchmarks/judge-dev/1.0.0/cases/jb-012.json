@@ -1,0 +1,77 @@
+{
+  "benchmark_case_id": "jb-012",
+  "dataset_version": "1.0.0",
+  "family": "doorway-fall",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "statutory-defence",
+    "offence-elements"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Requires connecting bodily harm to the accident provision."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Fall in a doorway",
+  "dossier": {
+    "case_id": "fictional-jb-012",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented complainant alleges that the accused pushed past them in a doorway, causing a fall and a sprained wrist.",
+        "act": "Criminal Code Act 1899",
+        "section": "339",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-601",
+        "kind": "testimony",
+        "label": "Fictional complainant account",
+        "source": "Invented complainant statement",
+        "excerpt": "The accused barged through the doorway and I fell and hurt my wrist."
+      },
+      {
+        "id": "E-602",
+        "kind": "document",
+        "label": "Fictional medical note",
+        "source": "Invented clinic note",
+        "excerpt": "Sprained left wrist consistent with a fall."
+      },
+      {
+        "id": "E-603",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "I tripped on the step and bumped them by accident; I did not mean anything."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether the contact was willed or accidental.",
+        "supporting": [
+          "E-601"
+        ],
+        "contradicting": [
+          "E-603"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "How does the Code's provision on unwilled acts and unforeseen events bear on the supplied facts?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

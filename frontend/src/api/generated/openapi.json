@@ -2582,6 +2582,711 @@
           }
         }
       }
+    },
+    "/api/v1/evaluation/datasets": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Datasets",
+        "description": "Benchmark dataset versions with counts and fingerprints (no labels).",
+        "operationId": "datasets_api_v1_evaluation_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DatasetSummary"
+                  },
+                  "type": "array",
+                  "title": "Response Datasets Api V1 Evaluation Datasets Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/datasets/{dataset_id}/{version}": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Dataset Detail",
+        "operationId": "dataset_detail_api_v1_evaluation_datasets__dataset_id___version__get",
+        "parameters": [
+          {
+            "name": "dataset_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DatasetDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/conditions": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Conditions",
+        "operationId": "conditions_api_v1_evaluation_conditions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConditionCatalogue"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/plan": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Plan Experiment",
+        "description": "Dry run: validate the dataset against the corpus and plan observations.\nNothing is written and no workflow runs.",
+        "operationId": "plan_experiment_api_v1_evaluation_plan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentSpec"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Plan Experiment Api V1 Evaluation Plan Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Create Experiment",
+        "description": "Create an experiment from a specification. It stays ``planned`` until\nit is started. Re-submitting the identical specification returns the\nexisting experiment; a different specification with the same ID is\nrejected.",
+        "operationId": "create_experiment_api_v1_evaluation_experiments_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExperimentSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "List Experiments",
+        "operationId": "list_experiments_api_v1_evaluation_experiments_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Get Experiment",
+        "operationId": "get_experiment_api_v1_evaluation_experiments__experiment_id__get",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/observations": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Observations",
+        "operationId": "observations_api_v1_evaluation_experiments__experiment_id__observations_get",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ObservationRecord"
+                  },
+                  "title": "Response Observations Api V1 Evaluation Experiments  Experiment Id  Observations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/start": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Start Experiment",
+        "description": "Start (or resume) scheduling. Paid experiments need the execution token\nand ``confirm_paid_spec_sha256`` equal to the specification's SHA-256.",
+        "operationId": "start_experiment_api_v1_evaluation_experiments__experiment_id__start_post",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/cancel": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Cancel Experiment",
+        "description": "Stop scheduling and request cancellation of queued or running runs.\nProvider requests already sent may still incur charges.",
+        "operationId": "cancel_experiment_api_v1_evaluation_experiments__experiment_id__cancel_post",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperimentDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/observations/{observation_id}/exclusion": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Exclude Observation",
+        "operationId": "exclude_observation_api_v1_evaluation_experiments__experiment_id__observations__observation_id__exclusion_post",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          },
+          {
+            "name": "observation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Observation Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExclusionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservationRecord"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/score": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Score",
+        "operationId": "score_api_v1_evaluation_experiments__experiment_id__score_post",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/results": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Results",
+        "description": "The latest score set and its analysis. Analysis is recomputed\ndeterministically from the immutable score set.",
+        "operationId": "results_api_v1_evaluation_experiments__experiment_id__results_get",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsView"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/export": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Export",
+        "description": "A reproducibility bundle (manifest, CSV, statistics, Markdown, LaTeX,\nSVG figures, SHA256SUMS) including every observation.",
+        "operationId": "export_api_v1_evaluation_experiments__experiment_id__export_get",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/zip": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/experiments/{experiment_id}/annotations/agreement": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Annotation Agreement",
+        "description": "Inter-rater agreement, human and synthetic reported separately.",
+        "operationId": "annotation_agreement_api_v1_evaluation_experiments__experiment_id__annotations_agreement_get",
+        "parameters": [
+          {
+            "name": "experiment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Experiment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Annotation Agreement Api V1 Evaluation Experiments  Experiment Id  Annotations Agreement Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluation/comparability": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Comparability",
+        "description": "Check whether runs differ only in the intended dimensions. Sharing a\ncase is never enough for runs to be comparable.",
+        "operationId": "comparability_api_v1_evaluation_comparability_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparability"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2894,6 +3599,29 @@
         ],
         "title": "AllegedCharge"
       },
+      "AnnotationRequirement": {
+        "properties": {
+          "minimum_status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "source-checked",
+              "expert-reviewed",
+              "adjudicated"
+            ],
+            "title": "Minimum Status",
+            "default": "draft"
+          },
+          "human_review_required": {
+            "type": "boolean",
+            "title": "Human Review Required",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnnotationRequirement"
+      },
       "AuthorityEntry": {
         "properties": {
           "id": {
@@ -3054,6 +3782,77 @@
           "provision_path"
         ],
         "title": "AuthorityLocator"
+      },
+      "BaseSettings": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "openai"
+            ],
+            "title": "Provider",
+            "default": "mock"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "retrieval_mode": {
+            "type": "string",
+            "enum": [
+              "lexical",
+              "semantic",
+              "hybrid"
+            ],
+            "title": "Retrieval Mode",
+            "default": "lexical"
+          },
+          "lexical_fallback": {
+            "type": "boolean",
+            "title": "Lexical Fallback",
+            "default": true
+          },
+          "assisted_verification": {
+            "type": "boolean",
+            "title": "Assisted Verification",
+            "default": true
+          },
+          "context_budget_tokens": {
+            "type": "integer",
+            "maximum": 90000.0,
+            "minimum": 500.0,
+            "title": "Context Budget Tokens",
+            "default": 10000
+          },
+          "policy": {
+            "$ref": "#/components/schemas/DeliberationPolicy"
+          },
+          "budgets": {
+            "$ref": "#/components/schemas/WorkflowBudgets"
+          },
+          "consent_remote_generation": {
+            "type": "boolean",
+            "title": "Consent Remote Generation",
+            "default": false
+          },
+          "consent_remote_embedding": {
+            "type": "boolean",
+            "title": "Consent Remote Embedding",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BaseSettings",
+        "description": "Settings shared by every condition in an experiment."
       },
       "BudgetState": {
         "properties": {
@@ -4158,6 +4957,112 @@
         ],
         "title": "CitationEntry"
       },
+      "Comparability": {
+        "properties": {
+          "comparability_version": {
+            "type": "string",
+            "const": "comparability-1",
+            "title": "Comparability Version",
+            "default": "comparability-1"
+          },
+          "run_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Run Ids"
+          },
+          "intended": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Intended"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "identical-configuration",
+              "differs-only-in-intended",
+              "confounded",
+              "not-comparable"
+            ],
+            "title": "Verdict"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/Difference"
+            },
+            "type": "array",
+            "title": "Differences"
+          },
+          "matched": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Matched"
+          },
+          "unknown": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unknown",
+            "description": "Dimensions not recorded for at least one run."
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_ids",
+          "intended",
+          "verdict",
+          "summary",
+          "differences",
+          "matched"
+        ],
+        "title": "Comparability"
+      },
+      "ComparabilityRequest": {
+        "properties": {
+          "run_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 8,
+            "minItems": 2,
+            "title": "Run Ids"
+          },
+          "intended": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 22,
+            "title": "Intended"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_ids"
+        ],
+        "title": "ComparabilityRequest"
+      },
       "ComponentStatus": {
         "properties": {
           "name": {
@@ -4229,6 +5134,164 @@
           "summary"
         ],
         "title": "ComponentStatus"
+      },
+      "Condition": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,48}$",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "ablation"
+            ],
+            "title": "Kind"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "single-agent",
+              "independent",
+              "judge-centric"
+            ],
+            "title": "Profile"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "factor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Factor"
+          },
+          "policy": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Policy"
+          },
+          "assisted_verification": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assisted Verification"
+          },
+          "retrieval_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "lexical",
+                  "semantic",
+                  "hybrid"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrieval Mode"
+          },
+          "context_budget_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Budget Tokens"
+          },
+          "budgets": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Budgets"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "profile",
+          "description"
+        ],
+        "title": "Condition"
+      },
+      "ConditionCatalogue": {
+        "properties": {
+          "conditions": {
+            "items": {
+              "$ref": "#/components/schemas/Condition"
+            },
+            "type": "array",
+            "title": "Conditions"
+          },
+          "not_implemented": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Not Implemented"
+          },
+          "comparability_dimensions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Comparability Dimensions"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "conditions",
+          "not_implemented",
+          "comparability_dimensions"
+        ],
+        "title": "ConditionCatalogue"
       },
       "Context": {
         "properties": {
@@ -4398,6 +5461,427 @@
         ],
         "title": "CrossReference"
       },
+      "DatasetCase": {
+        "properties": {
+          "benchmark_case_id": {
+            "type": "string",
+            "title": "Benchmark Case Id"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "variant": {
+            "type": "string",
+            "title": "Variant"
+          },
+          "split": {
+            "type": "string",
+            "title": "Split"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Categories"
+          },
+          "difficulty": {
+            "type": "string",
+            "title": "Difficulty"
+          },
+          "legal_date": {
+            "type": "string",
+            "title": "Legal Date"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "evidence_items": {
+            "type": "integer",
+            "title": "Evidence Items"
+          },
+          "annotation_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annotation Status"
+          },
+          "perturbation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Perturbation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "benchmark_case_id",
+          "family",
+          "variant",
+          "split",
+          "categories",
+          "difficulty",
+          "legal_date",
+          "title",
+          "evidence_items",
+          "annotation_status",
+          "perturbation"
+        ],
+        "title": "DatasetCase"
+      },
+      "DatasetDetail": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "by_split": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Split"
+          },
+          "by_category": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Category"
+          },
+          "annotation_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Annotation Status"
+          },
+          "expert_reviewed_cases": {
+            "type": "integer",
+            "title": "Expert Reviewed Cases"
+          },
+          "frozen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "title": "Input Fingerprint"
+          },
+          "label_fingerprint": {
+            "type": "string",
+            "title": "Label Fingerprint"
+          },
+          "dataset_fingerprint": {
+            "type": "string",
+            "title": "Dataset Fingerprint"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "representativeness": {
+            "type": "string",
+            "title": "Representativeness"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "corpus_requirements": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Corpus Requirements"
+          },
+          "changelog": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Changelog"
+          },
+          "case_list": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetCase"
+            },
+            "type": "array",
+            "title": "Case List"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          },
+          "problems_note": {
+            "type": "string",
+            "title": "Problems Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "version",
+          "title",
+          "purpose",
+          "cases",
+          "families",
+          "by_split",
+          "by_category",
+          "annotation_status",
+          "expert_reviewed_cases",
+          "frozen",
+          "input_fingerprint",
+          "label_fingerprint",
+          "dataset_fingerprint",
+          "description",
+          "representativeness",
+          "licence",
+          "corpus_requirements",
+          "changelog",
+          "case_list",
+          "problems",
+          "problems_note"
+        ],
+        "title": "DatasetDetail"
+      },
+      "DatasetProblem": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "title": "Level"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "case_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "level",
+          "code",
+          "detail",
+          "case_id"
+        ],
+        "title": "DatasetProblem"
+      },
+      "DatasetSelection": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Dataset Id"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$",
+            "title": "Version"
+          },
+          "split": {
+            "type": "string",
+            "enum": [
+              "development",
+              "validation",
+              "test",
+              "all"
+            ],
+            "title": "Split"
+          },
+          "cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cases"
+          },
+          "max_cases": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 200.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cases"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "version",
+          "split"
+        ],
+        "title": "DatasetSelection"
+      },
+      "DatasetSummary": {
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "purpose": {
+            "type": "string",
+            "title": "Purpose"
+          },
+          "cases": {
+            "type": "integer",
+            "title": "Cases"
+          },
+          "families": {
+            "type": "integer",
+            "title": "Families"
+          },
+          "by_split": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Split"
+          },
+          "by_category": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Category"
+          },
+          "annotation_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Annotation Status"
+          },
+          "expert_reviewed_cases": {
+            "type": "integer",
+            "title": "Expert Reviewed Cases"
+          },
+          "frozen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frozen"
+          },
+          "input_fingerprint": {
+            "type": "string",
+            "title": "Input Fingerprint"
+          },
+          "label_fingerprint": {
+            "type": "string",
+            "title": "Label Fingerprint"
+          },
+          "dataset_fingerprint": {
+            "type": "string",
+            "title": "Dataset Fingerprint"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "version",
+          "title",
+          "purpose",
+          "cases",
+          "families",
+          "by_split",
+          "by_category",
+          "annotation_status",
+          "expert_reviewed_cases",
+          "frozen",
+          "input_fingerprint",
+          "label_fingerprint",
+          "dataset_fingerprint"
+        ],
+        "title": "DatasetSummary"
+      },
       "DeliberationPolicy": {
         "properties": {
           "max_clarification_rounds": {
@@ -4433,6 +5917,45 @@
         "type": "object",
         "title": "DeliberationPolicy",
         "description": "Engineering defaults, not scientifically validated optimal settings."
+      },
+      "Difference": {
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "title": "Dimension"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "group": {
+            "type": "string",
+            "title": "Group"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "intended",
+              "confounding"
+            ],
+            "title": "Classification"
+          },
+          "values": {
+            "items": {},
+            "type": "array",
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "dimension",
+          "label",
+          "group",
+          "classification",
+          "values"
+        ],
+        "title": "Difference"
       },
       "Dispute": {
         "properties": {
@@ -4892,6 +6415,29 @@
         "title": "EvidenceUpsert",
         "description": "Add or replace one evidence item through a new immutable revision."
       },
+      "ExclusionRequest": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Reason"
+          },
+          "decided_by": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Decided By"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reason",
+          "decided_by"
+        ],
+        "title": "ExclusionRequest"
+      },
       "ExecutionDetail": {
         "properties": {
           "id": {
@@ -5328,6 +6874,608 @@
           "finished_at"
         ],
         "title": "ExecutionSummary"
+      },
+      "ExperimentDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "experiment_key": {
+            "type": "string",
+            "title": "Experiment Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "openai"
+            ],
+            "title": "Provider"
+          },
+          "paid": {
+            "type": "boolean",
+            "title": "Paid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "running",
+              "cancel_requested",
+              "cancelled",
+              "completed",
+              "budget_exhausted",
+              "halted"
+            ],
+            "title": "Status"
+          },
+          "status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Note"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_version": {
+            "type": "string",
+            "title": "Dataset Version"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Status"
+          },
+          "excluded": {
+            "type": "integer",
+            "title": "Excluded"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "spec": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Spec"
+          },
+          "spec_sha256": {
+            "type": "string",
+            "title": "Spec Sha256"
+          },
+          "dataset_fingerprint": {
+            "type": "string",
+            "title": "Dataset Fingerprint"
+          },
+          "corpus_fingerprint": {
+            "type": "string",
+            "title": "Corpus Fingerprint"
+          },
+          "manifest": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Manifest"
+          },
+          "paid_confirmed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid Confirmed At"
+          },
+          "cancel_requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Requested At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "experiment_key",
+          "name",
+          "stage",
+          "provider",
+          "paid",
+          "status",
+          "status_note",
+          "dataset_id",
+          "dataset_version",
+          "observations",
+          "by_status",
+          "excluded",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "spec",
+          "spec_sha256",
+          "dataset_fingerprint",
+          "corpus_fingerprint",
+          "manifest",
+          "paid_confirmed_at",
+          "cancel_requested_at"
+        ],
+        "title": "ExperimentDetail"
+      },
+      "ExperimentPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ExperimentSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "ExperimentPage"
+      },
+      "ExperimentSpec": {
+        "properties": {
+          "spec_version": {
+            "type": "string",
+            "const": "experiment-spec-1",
+            "title": "Spec Version",
+            "default": "experiment-spec-1"
+          },
+          "experiment_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,62}$",
+            "title": "Experiment Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Name"
+          },
+          "research_question": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Research Question"
+          },
+          "hypotheses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Hypotheses"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "engineering-pilot",
+              "pilot",
+              "confirmatory",
+              "exploratory"
+            ],
+            "title": "Stage"
+          },
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetSelection"
+          },
+          "conditions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Conditions"
+          },
+          "base": {
+            "$ref": "#/components/schemas/BaseSettings"
+          },
+          "budget_protocol": {
+            "type": "string",
+            "enum": [
+              "natural",
+              "budget-controlled"
+            ],
+            "title": "Budget Protocol",
+            "default": "natural"
+          },
+          "repetitions": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Repetitions",
+            "default": 1
+          },
+          "seed": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Seed",
+            "default": 20261228
+          },
+          "order": {
+            "type": "string",
+            "enum": [
+              "randomised",
+              "case-blocked",
+              "as-listed"
+            ],
+            "title": "Order",
+            "default": "randomised"
+          },
+          "concurrency": {
+            "type": "integer",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Concurrency",
+            "default": 1
+          },
+          "total_budget": {
+            "$ref": "#/components/schemas/TotalBudget"
+          },
+          "pricing_file": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pricing File"
+          },
+          "failure_policy": {
+            "$ref": "#/components/schemas/FailurePolicy"
+          },
+          "annotation": {
+            "$ref": "#/components/schemas/AnnotationRequirement"
+          },
+          "output_directory": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._/-]{1,200}$",
+            "title": "Output Directory",
+            "default": "evaluation-output"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Notes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "experiment_id",
+          "name",
+          "research_question",
+          "stage",
+          "dataset",
+          "conditions",
+          "total_budget"
+        ],
+        "title": "ExperimentSpec"
+      },
+      "ExperimentSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "experiment_key": {
+            "type": "string",
+            "title": "Experiment Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "stage": {
+            "type": "string",
+            "title": "Stage"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "openai"
+            ],
+            "title": "Provider"
+          },
+          "paid": {
+            "type": "boolean",
+            "title": "Paid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "running",
+              "cancel_requested",
+              "cancelled",
+              "completed",
+              "budget_exhausted",
+              "halted"
+            ],
+            "title": "Status"
+          },
+          "status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Note"
+          },
+          "dataset_id": {
+            "type": "string",
+            "title": "Dataset Id"
+          },
+          "dataset_version": {
+            "type": "string",
+            "title": "Dataset Version"
+          },
+          "observations": {
+            "type": "integer",
+            "title": "Observations"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "By Status"
+          },
+          "excluded": {
+            "type": "integer",
+            "title": "Excluded"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "experiment_key",
+          "name",
+          "stage",
+          "provider",
+          "paid",
+          "status",
+          "status_note",
+          "dataset_id",
+          "dataset_version",
+          "observations",
+          "by_status",
+          "excluded",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "ExperimentSummary"
+      },
+      "ExperimentUsage": {
+        "properties": {
+          "runs": {
+            "type": "integer",
+            "title": "Runs"
+          },
+          "finished_runs": {
+            "type": "integer",
+            "title": "Finished Runs"
+          },
+          "in_flight_runs": {
+            "type": "integer",
+            "title": "In Flight Runs"
+          },
+          "reported_input_tokens": {
+            "type": "integer",
+            "title": "Reported Input Tokens"
+          },
+          "reported_output_tokens": {
+            "type": "integer",
+            "title": "Reported Output Tokens"
+          },
+          "estimated_input_tokens": {
+            "type": "integer",
+            "title": "Estimated Input Tokens"
+          },
+          "estimated_output_tokens": {
+            "type": "integer",
+            "title": "Estimated Output Tokens"
+          },
+          "unknown_usage_runs": {
+            "type": "integer",
+            "title": "Unknown Usage Runs"
+          },
+          "in_flight_input_cap": {
+            "type": "integer",
+            "title": "In Flight Input Cap"
+          },
+          "in_flight_output_cap": {
+            "type": "integer",
+            "title": "In Flight Output Cap"
+          },
+          "estimated_cost_usd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Cost Usd"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "runs",
+          "finished_runs",
+          "in_flight_runs",
+          "reported_input_tokens",
+          "reported_output_tokens",
+          "estimated_input_tokens",
+          "estimated_output_tokens",
+          "unknown_usage_runs",
+          "in_flight_input_cap",
+          "in_flight_output_cap",
+          "estimated_cost_usd"
+        ],
+        "title": "ExperimentUsage",
+        "description": "Usage across an experiment's linked runs, accounted conservatively:\nruns still queued or running count at their per-run caps."
+      },
+      "ExperimentView": {
+        "properties": {
+          "experiment": {
+            "$ref": "#/components/schemas/ExperimentDetail"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/ExperimentUsage"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "experiment",
+          "usage"
+        ],
+        "title": "ExperimentView"
+      },
+      "FailurePolicy": {
+        "properties": {
+          "stop_after_failures": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop After Failures"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "FailurePolicy",
+        "description": "Failed, interrupted and budget-exhausted observations are always kept\nand reported. Nothing is retried automatically: an interrupted paid call\nis never repeated. Re-running a failed observation needs a new experiment\n(with its own specification) so the original attempt stays in the record."
       },
       "FinalAnalysis": {
         "properties": {
@@ -6204,6 +8352,150 @@
         "type": "object",
         "title": "LookupRequest"
       },
+      "ObservationRecord": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "experiment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Experiment Id"
+          },
+          "observation_key": {
+            "type": "string",
+            "title": "Observation Key"
+          },
+          "attempt": {
+            "type": "integer",
+            "title": "Attempt"
+          },
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "benchmark_case_id": {
+            "type": "string",
+            "title": "Benchmark Case Id"
+          },
+          "family": {
+            "type": "string",
+            "title": "Family"
+          },
+          "case_fingerprint": {
+            "type": "string",
+            "title": "Case Fingerprint"
+          },
+          "condition": {
+            "type": "string",
+            "title": "Condition"
+          },
+          "repetition": {
+            "type": "integer",
+            "title": "Repetition"
+          },
+          "idempotency_key": {
+            "type": "string",
+            "title": "Idempotency Key"
+          },
+          "config": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Config"
+          },
+          "run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Run Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "status_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status Note"
+          },
+          "queued_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Queued At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "excluded": {
+            "type": "boolean",
+            "title": "Excluded",
+            "default": false
+          },
+          "exclusion_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exclusion Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "experiment_id",
+          "observation_key",
+          "attempt",
+          "position",
+          "benchmark_case_id",
+          "family",
+          "case_fingerprint",
+          "condition",
+          "repetition",
+          "idempotency_key",
+          "config",
+          "run_id",
+          "status",
+          "status_note",
+          "queued_at",
+          "finished_at"
+        ],
+        "title": "ObservationRecord"
+      },
       "Omission": {
         "properties": {
           "record_id": {
@@ -6974,6 +9266,92 @@
           "report"
         ],
         "title": "ReportEnvelope"
+      },
+      "ResultsView": {
+        "properties": {
+          "experiment_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Experiment Id"
+          },
+          "score_set_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score Set Id"
+          },
+          "metrics_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Metrics Version"
+          },
+          "scored_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored At"
+          },
+          "content_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Sha256"
+          },
+          "analysis": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "experiment_id",
+          "score_set_id",
+          "metrics_version",
+          "scored_at",
+          "content_sha256",
+          "analysis",
+          "rows"
+        ],
+        "title": "ResultsView"
       },
       "RetrievalStatus": {
         "properties": {
@@ -8427,6 +10805,25 @@
         ],
         "title": "SpaceStatus"
       },
+      "StartRequest": {
+        "properties": {
+          "confirm_paid_spec_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirm Paid Spec Sha256"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "StartRequest"
+      },
       "Submission": {
         "properties": {
           "contract_version": {
@@ -8952,6 +11349,71 @@
           "name"
         ],
         "title": "ToolSummary"
+      },
+      "TotalBudget": {
+        "properties": {
+          "max_runs": {
+            "type": "integer",
+            "maximum": 2000.0,
+            "minimum": 1.0,
+            "title": "Max Runs"
+          },
+          "max_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Input Tokens"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 500.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          },
+          "max_cost": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cost"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_runs"
+        ],
+        "title": "TotalBudget",
+        "description": "Global caps across the whole experiment. Scheduling stops before any\nnew run whose worst-case usage would exceed them."
       },
       "Usage": {
         "properties": {

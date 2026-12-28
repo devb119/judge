@@ -4,7 +4,8 @@ import { createApi } from '../api/endpoints'
 import { ApiError } from '../api/errors'
 import { SseParser } from '../api/sse'
 import { DemoBackend } from './demoBackend'
-import { capturedCases, capturedRuns } from './fixtures'
+import { replayOfEnvelope, replayOfRun } from '../lib/replay'
+import { capturedCases, capturedEvaluation, capturedRuns } from './fixtures'
 
 /**
  * Demo Mode mirrors backend contracts closely enough to exercise the UI. These
@@ -205,5 +206,123 @@ describe('DemoBackend', () => {
       'x.md',
     )
     expect(file.sha256).toBe(recorded.report!.markdown_sha256)
+  })
+
+  it('keeps recorded identifiers and hashes when replaying an unchanged dossier', async () => {
+    const { api, advance, backend } = setup()
+    // A recorded run made from its case's current revision.
+    const recorded = capturedRuns.find((r) => {
+      const owner = capturedCases.find((c) => c.case.id === r.detail.case_id)
+      return (
+        r.report && owner?.case.current_revision_id === r.detail.revision_id
+      )
+    })!
+    expect(recorded).toBeDefined()
+    backend.setNextTemplate(recorded.detail.id)
+    const started = await api.startRun(
+      recorded.detail.case_id,
+      {
+        config: {
+          profile: recorded.detail.profile,
+          mode: recorded.detail.mode,
+        },
+      },
+      'key-replay-same',
+    )
+    advance(600_000)
+    const run = await api.getRun(started.data.id)
+    const replay = replayOfRun(run)
+    expect(replay).not.toBeNull()
+    expect(replay!.scientific_use).toBe('excluded')
+    expect(replay!.independent_observation).toBe(false)
+    expect(replay!.dossier_matches_source).toBe(true)
+    const source = capturedRuns.find(
+      (r) => r.detail.id === replay!.source.run_id,
+    )!
+    expect(source).toBeDefined()
+    expect(replay!.replay_run_id).toBe(run.id)
+    expect(replay!.source.run_id).not.toBe(run.id)
+
+    const envelope = await api.getReport(run.id)
+    expect(replayOfEnvelope(envelope)).not.toBeNull()
+    // The recorded report body and hash are untouched and bound to the source.
+    expect(envelope.report_sha256).toBe(source.report!.report_sha256)
+    expect(envelope.dossier_fingerprint).toBe(source.detail.dossier_fingerprint)
+    expect(envelope.revision_id).toBe(source.detail.revision_id)
+    expect(JSON.stringify(envelope.report)).toBe(
+      JSON.stringify(source.report!.report),
+    )
+  })
+
+  it('flags a modified dossier and never reuses the recorded hash for a modified file', async () => {
+    const { api, advance } = setup()
+    const detail = await api.getCase(riverside.case.id)
+    const current = await api.getRevision(
+      riverside.case.id,
+      detail.current_revision_id!,
+    )
+    const edited = await api.createRevision(riverside.case.id, {
+      dossier: {
+        ...current.dossier,
+        legal_questions: [
+          ...(current.dossier.legal_questions ?? []),
+          'An added question?',
+        ],
+      },
+      base_revision_id: current.id,
+    })
+    const started = await api.startRun(
+      riverside.case.id,
+      { config: { profile: 'judge-centric', context_budget_tokens: 5000 } },
+      'key-replay-edited',
+    )
+    advance(600_000)
+    const run = await api.getRun(started.data.id)
+    const replay = replayOfRun(run)!
+    expect(replay.requested.revision_id).toBe(edited.revision.id)
+    expect(replay.dossier_matches_source).toBe(false)
+    expect(replay.source.dossier_fingerprint).not.toBe(
+      replay.requested.dossier_fingerprint,
+    )
+    expect(replay.differences.join(' ')).toMatch(
+      /different dossier fingerprint/,
+    )
+    expect(replay.config_matches_source).toBe(false)
+    expect(replay.differences.join(' ')).toMatch(/context budget tokens/)
+
+    const file = await api.download(`/runs/${run.id}/report.md`, 'x.md')
+    const text = await file.blob.text()
+    expect(text.startsWith('<!-- DEMO MODE REPLAY ARTIFACT -->')).toBe(true)
+    expect(file.sha256).not.toBe(replay.source.markdown_sha256)
+    expect(text).toContain(String(replay.source.markdown_sha256))
+    const log = await api.download(`/runs/${run.id}/events.jsonl`, 'x.jsonl')
+    const first = JSON.parse((await log.blob.text()).split('\n')[0])
+    expect(first.demo_replay.kind).toBe('demo-replay')
+  })
+
+  it('serves recorded evaluation data read-only', async () => {
+    const { api } = setup()
+    const datasets = await api.listDatasets()
+    expect(datasets).toEqual(capturedEvaluation.datasets)
+    const page = await api.listExperiments()
+    expect(page.items).toHaveLength(capturedEvaluation.experiments.length)
+    const id = page.items[0].id
+    const view = await api.getExperiment(id)
+    expect(view.experiment.provider).toBe('mock')
+    const results = await api.experimentResults(id)
+    expect(results.score_set_id).not.toBeNull()
+    for (const attempt of [
+      api.startExperiment(id),
+      api.cancelExperiment(id),
+      api.scoreExperiment(id),
+      api.planExperiment({} as never),
+      api.comparability({ run_ids: ['a', 'b'], intended: [] }),
+    ]) {
+      const error = await rejection(attempt)
+      expect(error.status).toBe(403)
+      expect(error.code).toBe('demo_read_only')
+    }
+    const exported = await rejection(api.exportExperiment(id))
+    expect(exported.status).toBe(403)
   })
 })

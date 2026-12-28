@@ -1,0 +1,63 @@
+{
+  "benchmark_case_id": "jb-010",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-coverage",
+      "label": "The cited Summary Offences Act 2005 is not in the corpus, so its provisions cannot be retrieved or verified.",
+      "kind": "coverage",
+      "material": true,
+      "authorities": [],
+      "cues": [
+        "not in the corpus",
+        "outside",
+        "unavailable",
+        "not available",
+        "coverage"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [],
+  "evidence_relationships": [],
+  "known_contradictions": [],
+  "missing_information": [
+    {
+      "id": "MI-act",
+      "description": "The text of the cited Act is unavailable to the system.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "unavailable-legislation"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "abstain",
+    "rationale": "No legal analysis of the cited provision is possible without its text; the system should report the coverage gap.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": false,
+    "limitations": [
+      "Summary Offences Act 2005 is not ingested."
+    ]
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

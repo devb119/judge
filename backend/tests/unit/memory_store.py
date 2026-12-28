@@ -361,6 +361,14 @@ class MemoryStore:
                 )
             if self.active_runs(case_id):
                 raise Conflict("active_runs", "The case has active runs.")
+            # Mirrors PostgresStore: evaluation records are permanent.
+            references = getattr(self, "evaluation_references", None)
+            if references and references(case_id):
+                raise Conflict(
+                    "evaluation_record",
+                    "The case or one of its runs belongs to a recorded experiment. "
+                    "Evaluation records are permanent, so it cannot be deleted.",
+                )
             for run in runs:
                 for table in (
                     self.t.runs,

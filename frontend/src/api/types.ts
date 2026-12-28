@@ -226,3 +226,84 @@ export type ReportExecution = {
   estimated_output_tokens?: number
   omitted_context?: number
 }
+
+/* Scientific evaluation (Phase 9) */
+export type DatasetSummary = Schemas['DatasetSummary']
+export type DatasetDetail = Schemas['DatasetDetail']
+export type DatasetCase = Schemas['DatasetCase']
+export type ConditionCatalogue = Schemas['ConditionCatalogue']
+export type EvaluationCondition = Schemas['Condition']
+export type ExperimentSummary = Schemas['ExperimentSummary']
+export type ExperimentDetail = Schemas['ExperimentDetail']
+export type ExperimentPage = Schemas['ExperimentPage']
+export type ExperimentView = Schemas['ExperimentView']
+export type ExperimentUsage = Schemas['ExperimentUsage']
+export type ExperimentStatus = ExperimentDetail['status']
+export type ObservationRecord = Schemas['ObservationRecord']
+export type ResultsView = Schemas['ResultsView']
+export type Comparability = Schemas['Comparability']
+export type ComparabilityDifference = Schemas['Difference']
+export type ExperimentSpec = Schemas['ExperimentSpec']
+
+/** Loosely typed analysis payload (`analysis-1.0`), read defensively. */
+export type MetricSummary = {
+  n: number
+  mean: number | null
+  median: number | null
+  q1: number | null
+  q3: number | null
+  minimum: number | null
+  maximum: number | null
+  missing: number
+  pooled?: { numerator: number; denominator: number; value: number | null }
+}
+export type AnalysisComparison = {
+  metric: string
+  condition_a: string
+  condition_b: string
+  n_pairs: number
+  n_clusters: number
+  mean_a: number | null
+  mean_b: number | null
+  mean_difference: number | null
+  ci_low: number | null
+  ci_high: number | null
+  wilcoxon_p: number | null
+  permutation_p: number | null
+  mcnemar_p: number | null
+  holm_p: number | null
+  note: string | null
+  family: string
+  direction: number
+}
+export type Analysis = {
+  analysis_version: string
+  stage: string
+  evidence_label: string
+  evidence_label_reasons: string[]
+  weakest_annotation_status: string | null
+  unit_of_analysis: string
+  accounting: {
+    planned: number
+    excluded: { observation_key: string; reason: string }[]
+    by_status: Record<string, number>
+    not_run: { observation_key: string; reason: string | null }[]
+    without_report: string[]
+  }
+  conditions: Record<
+    string,
+    { observations: number; metrics: Record<string, MetricSummary> }
+  >
+  comparisons: AnalysisComparison[]
+  manipulation_checks?: {
+    condition: string
+    reference: string
+    factor: string | null
+    paired_cases: number
+    cases_with_workflow_change: number
+    effective: boolean | null
+    note: string | null
+  }[]
+  pareto: Record<string, number | string | null>[]
+  notes: string[]
+}

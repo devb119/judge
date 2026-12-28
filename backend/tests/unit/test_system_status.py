@@ -97,3 +97,71 @@ def test_overview_counts_cover_all_records_not_one_page():
         assert finished == 1
         assert body["reports"] == 1
         assert set(body["runs_by_status"]) >= {"queued", "running", "interrupted"}
+
+
+def test_provider_status_separates_configuration_permission_and_verification(
+    monkeypatch,
+):
+    # Any provider request from the status endpoint would be a defect.
+    def forbidden(*args, **kwargs):
+        raise AssertionError("status checks must not call providers")
+
+    monkeypatch.setattr("openai.AsyncOpenAI", forbidden, raising=False)
+    with client(
+        db_port=9,
+        llm_openai_api_key="sk-test-not-a-real-key-000000",
+        workflow_allow_remote_generation=True,
+        rag_provider="openai",
+        rag_openai_api_key="sk-test-not-a-real-key-111111",
+    ) as api:
+        parts = components(api.get(f"{API}/system/status").json())
+        generation = parts["generation"]["details"]
+        assert generation["credentials_available"] is True
+        assert generation["remote_permitted"] is True
+        assert generation["execution_token_configured"] is False
+        assert generation["remote_ready"] is False  # no token, no model
+        assert generation["live_verified"] is False
+        assert "execution token" in parts["generation"]["summary"]
+        embedding = parts["embedding"]
+        assert embedding["status"] == "unknown"  # database down: index unknown
+        assert embedding["details"]["credentials_available"] is True
+        assert embedding["details"]["remote_permitted"] is False
+        assert embedding["details"]["compatible_index"] is None
+        assert embedding["details"]["index_coverage_complete"] is False
+        assert embedding["details"]["live_verified"] is False
+
+
+def test_embedding_status_uses_index_coverage():
+    request = type("R", (), {})()
+    request.app = type("A", (), {})()
+    request.app.state = type("S", (), {})()
+    request.app.state.settings = system_settings(rag_provider="mock")
+    full = system.component(
+        "retrieval",
+        "ok",
+        "",
+        chunks=10,
+        pending_embeddings=0,
+        built_versions=3,
+        corpus_versions=3,
+    )
+    partial = system.component(
+        "retrieval",
+        "ok",
+        "",
+        chunks=10,
+        pending_embeddings=4,
+        built_versions=3,
+        corpus_versions=3,
+    )
+    ok = system.provider_status(request, full)[1]
+    assert ok.status == "ok" and ok.details["index_coverage_complete"] is True
+    assert "not evidence of semantic relevance" in ok.summary
+    gap = system.provider_status(request, partial)[1]
+    assert gap.status == "degraded" and gap.details["compatible_index"] is False
+
+
+def system_settings(**overrides):
+    from phase7_support import settings
+
+    return settings(**overrides)

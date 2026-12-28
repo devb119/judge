@@ -12,7 +12,7 @@ import hashlib
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import Select, delete, exists, func, select
+from sqlalchemy import Select, delete, exists, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import DBAPIError, IntegrityError, OperationalError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -654,6 +654,23 @@ class PostgresStore:
             )
             if active:
                 raise Conflict("active_runs", "The case has active runs.")
+            # Evaluation records are permanent; a case or run they reference
+            # stays (the foreign keys restrict deletion as the final guard).
+            referenced = await session.scalar(
+                text(
+                    "SELECT EXISTS (SELECT 1 FROM evaluation_benchmark_cases "
+                    "WHERE case_id = :case) OR EXISTS (SELECT 1 FROM "
+                    "evaluation_observations o JOIN workflow_runs r ON r.id = "
+                    "o.run_id WHERE r.case_id = :case)"
+                ),
+                {"case": case_id},
+            )
+            if referenced:
+                raise Conflict(
+                    "evaluation_record",
+                    "The case or one of its runs belongs to a recorded experiment. "
+                    "Evaluation records are permanent, so it cannot be deleted.",
+                )
             revisions = case.revision_count
             # Delete runs (and, by cascade, their records and reports) before the
             # case. A single cascading DELETE on cases can check the NO ACTION

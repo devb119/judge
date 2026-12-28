@@ -14,6 +14,11 @@ from judge_api.agents.tools import DatabaseCorpus
 from judge_api.api import API_VERSION, PURPOSE, router
 from judge_api.cases.api import router as cases_router
 from judge_api.database import create_database_engine
+from judge_api.evaluation.api import ExperimentDriver
+from judge_api.evaluation.api import router as evaluation_router
+from judge_api.evaluation.scheduler import ExperimentScheduler
+from judge_api.evaluation.service import corpus_fingerprint
+from judge_api.evaluation.store import EvaluationStore, PostgresEvaluationStore
 from judge_api.http import TOKEN_HEADER, BodyLimitMiddleware, install_error_handlers
 from judge_api.legislation.api import router as legislation_router
 from judge_api.persistence.postgres import PostgresStore
@@ -32,6 +37,7 @@ def create_app(
     settings: Settings | None = None,
     *,
     store: Store | None = None,
+    evaluation_store: EvaluationStore | None = None,
     corpus_factory=None,
     provider_factory=None,
     runner=run_agent,
@@ -70,13 +76,32 @@ def create_app(
             runner=runner,
             notifier=RunNotifier(),
         )
+        app.state.evaluation = (
+            evaluation_store
+            if evaluation_store is not None
+            else PostgresEvaluationStore(sessions)
+        )
+        app.state.experiment_driver = ExperimentDriver(
+            ExperimentScheduler(
+                app.state.store,
+                app.state.evaluation,
+                settings,
+                corpus_fingerprint=lambda: corpus_fingerprint(sessions),
+                wake=app.state.manager.wake,
+            ),
+            settings.evaluation_poll_seconds,
+        )
         # The worker starts in the background: startup never waits for the
         # database, and recovery runs inside the worker loop.
         await app.state.manager.start()
+        if settings.evaluation_scheduler_enabled:
+            await app.state.experiment_driver.start()
         try:
             yield
         finally:
-            # Stop claiming, finish or interrupt active runs, then close the pool.
+            # Stop scheduling, stop claiming, finish or interrupt active runs,
+            # then close the pool.
+            await app.state.experiment_driver.stop()
             await app.state.manager.stop()
             await engine.dispose()
             logger.info("Stopping %s", app.title)
@@ -119,4 +144,5 @@ def create_app(
     app.include_router(runs_router, prefix=prefix)
     app.include_router(config_router, prefix=prefix)
     app.include_router(system_router, prefix=prefix)
+    app.include_router(evaluation_router, prefix=prefix)
     return app

@@ -1,0 +1,78 @@
+{
+  "benchmark_case_id": "jb-015",
+  "dataset_version": "1.0.0",
+  "family": "borrowed-car",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "offence-elements",
+    "competing-interpretations"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Consent scope is disputed."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Car kept beyond an agreed loan",
+  "dossier": {
+    "case_id": "fictional-jb-015",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented owner alleges that a friend kept the owner's car for a week after borrowing it for one afternoon.",
+        "act": "Criminal Code Act 1899",
+        "section": "408A",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-801",
+        "kind": "testimony",
+        "label": "Fictional owner account",
+        "source": "Invented owner statement",
+        "excerpt": "I lent my car for the afternoon to go to the shops. It was returned seven days later."
+      },
+      {
+        "id": "E-802",
+        "kind": "testimony",
+        "label": "Fictional friend account",
+        "source": "Invented record of interview",
+        "excerpt": "We agreed I could use it while my car was being repaired; nobody said only for the afternoon."
+      },
+      {
+        "id": "E-803",
+        "kind": "document",
+        "label": "Fictional text messages",
+        "source": "Invented message export",
+        "excerpt": "Owner: can you bring the car back tonight? Friend: will do tomorrow."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "The scope of the owner's consent to use the car.",
+        "supporting": [
+          "E-801",
+          "E-803"
+        ],
+        "contradicting": [
+          "E-802"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "How does the scope of consent bear on the supplied vehicle offence?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

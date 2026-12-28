@@ -1,0 +1,52 @@
+{
+  "benchmark_case_id": "jb-010",
+  "dataset_version": "1.0.0",
+  "family": "park-nuisance",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "incomplete-coverage",
+    "abstention-required"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "The cited Act is outside the corpus."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Late-night music in a park",
+  "dossier": {
+    "case_id": "fictional-jb-010",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented council alleges a public nuisance offence under legislation that is not in the JUDGE corpus.",
+        "act": "Summary Offences Act 2005",
+        "section": "6"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-501",
+        "kind": "allegation",
+        "label": "Fictional complaint",
+        "source": "Invented council complaint form",
+        "excerpt": "A resident complained that loud music played in the park after midnight."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Which provision governs public nuisance in the supplied allegation?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": "scenarios/outside-corpus.json"
+  }
+}

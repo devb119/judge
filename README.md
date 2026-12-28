@@ -2,7 +2,9 @@
 
 JUDGE is a human-centred judicial decision support research project focused initially on Queensland, Australia. The project will explore how simulated adversarial proceedings and evidence-grounded reports can support human review. Judicial officers retain responsibility for decisions.
 
-Phases 1–8 deliver a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, six standalone research agents, a bounded multi-agent courtroom workflow, persistent case management with a background workflow execution API, and a React research workspace over that API. See the [architecture](docs/ARCHITECTURE.md), [frontend](docs/FRONTEND.md), [courtroom workflow](docs/COURTROOM_WORKFLOW.md), [case management](docs/CASE_MANAGEMENT.md), [API reference](docs/API.md) and [roadmap](docs/ROADMAP.md).
+Phases 1–8 deliver a versioned FastAPI service, a searchable PostgreSQL corpus of Queensland legislation, six standalone research agents, a bounded multi-agent courtroom workflow, persistent case management with a background workflow execution API, and a React research workspace over that API. Phase 9 adds a scientific evaluation framework, and Phase 10 a system audit. See the [architecture](docs/ARCHITECTURE.md), [frontend](docs/FRONTEND.md), [courtroom workflow](docs/COURTROOM_WORKFLOW.md), [case management](docs/CASE_MANAGEMENT.md), [API reference](docs/API.md), [evaluation](docs/EVALUATION.md), [local setup](docs/LOCAL_SETUP.md), [testing](docs/TESTING.md), [system audit](docs/SYSTEM_AUDIT.md), [research readiness](docs/RESEARCH_READINESS.md), [known limitations](docs/KNOWN_LIMITATIONS.md), [security](docs/SECURITY.md) and [roadmap](docs/ROADMAP.md).
+
+No experiment has yet produced evidence about legal reasoning quality. All recorded experiments used the offline mock provider, the benchmark labels are drafts, and no human evaluation has taken place.
 
 ## Local development
 
@@ -169,6 +171,21 @@ By default the case and run endpoints accept only loopback clients, and runs use
 
 The frontend covers the Phase 7 API: cases with fictional samples and JSON import, an evidence workspace and dossier editor that save immutable revisions, run configuration with consent and policy checks, a live courtroom driven by the SSE stream, submission, evidence and authority inspectors, deliberation and verification views, run history with cancel and rerun, stored reports with exports, run comparison, a legal library and a settings page. Connected Mode uses the real API and shows explicit unavailable states. Demo Mode is selected explicitly and labelled on every page. See the [frontend guide](docs/FRONTEND.md) for modes, routes, the event stream, safeguards, the access boundary and tests.
 
+## Scientific evaluation
+
+Apply migrations (`upgrade head` adds `0007_evaluation`). Benchmark datasets live in `data/benchmarks/` and experiment specifications in `data/benchmarks/experiments/`. From `backend/`:
+
+```sh
+python -m judge_api.evaluation.cli datasets validate judge-dev 1.0.0 --corpus
+python -m judge_api.evaluation.cli plan ../data/benchmarks/experiments/pilot.json
+python -m judge_api.evaluation.cli run ../data/benchmarks/experiments/pilot.json
+python -m judge_api.evaluation.cli score pilot-offline
+python -m judge_api.evaluation.cli analyse pilot-offline
+python -m judge_api.evaluation.cli export pilot-offline --out ../evaluation-output/pilot-offline
+```
+
+Experiments run through the existing workflow and run queue. Failed and unscheduled observations stay in every analysis and export, and nothing is retried automatically. Paid experiments need an explicit confirmation with the specification's SHA-256. The `/evaluation` pages show datasets, experiments, results and annotation agreement, and never rank conditions. See [evaluation](docs/EVALUATION.md), [the experimental protocol](docs/EXPERIMENTAL_PROTOCOL.md), [the benchmark dataset](docs/BENCHMARK_DATASET.md), [metric definitions](docs/METRIC_DEFINITIONS.md), [human evaluation](docs/HUMAN_EVALUATION.md), [reproducibility](docs/REPRODUCIBILITY.md) and [threats to validity](docs/THREATS_TO_VALIDITY.md).
+
 ## Tests and checks
 
 The following checks run without PostgreSQL. Backend unit tests exercise the case and run API through an in-memory store double in `backend/tests/unit/memory_store.py`, which is test-only.
@@ -185,7 +202,9 @@ python -m ruff check backend
 python -m ruff format --check backend
 ```
 
-`test:e2e` runs the Playwright smoke test and journeys 1–13 against the Demo Mode build in the installed Chrome (`JUDGE_E2E_CHANNEL` selects another browser). It exercises the interface with recorded data and is not a database test. With PostgreSQL migrated and the backend running on `127.0.0.1:8000`, `npm --prefix frontend run test:e2e:connected` completes a mock-provider run through the real API and writes it to the configured database.
+`test:e2e` runs the Playwright smoke test, journeys 1–13 and the Demo Mode route audit against the Demo Mode build in the installed Chrome (`JUDGE_E2E_CHANNEL` selects another browser). It exercises the interface with recorded data and is not a database test. With PostgreSQL migrated and the backend running on `127.0.0.1:8000`, `npm --prefix frontend run test:e2e:connected` completes a mock-provider run and the 25-step connected route audit through the real API, and writes one fictional case and three mock runs to the configured database. Set `JUDGE_E2E_SCREENSHOTS=1` to write mode-labelled screenshots to `docs/screenshots/`.
+
+`scripts/dev.ps1` (Windows) and `scripts/dev.sh` (Linux and macOS) wrap these commands: `doctor`, `backend`, `frontend`, `demo`, `migrate`, `check`, `test-e2e`, `test-connected` and `integration`. None of them resets data or calls a paid provider. `python -m judge_api.doctor` (from `backend/`, add `--json` for machine output) checks the environment read-only and reports secrets only as set or unset. See [local setup](docs/LOCAL_SETUP.md) and [testing](docs/TESTING.md).
 
 For database integration tests, start the Compose database with the same `.env` settings and run the integration suite from the activated host virtual environment.
 

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
   ChevronRight,
+  FlaskConical,
   FolderOpen,
   Gauge,
   Menu,
@@ -30,6 +31,7 @@ const NAV = [
   { to: '/cases', label: 'Cases', icon: FolderOpen, end: false },
   { to: '/runs', label: 'Runs', icon: PlayCircle, end: false },
   { to: '/legislation', label: 'Legal library', icon: BookOpen, end: false },
+  { to: '/evaluation', label: 'Evaluation', icon: FlaskConical, end: false },
   { to: '/settings', label: 'Settings and status', icon: Settings, end: false },
 ]
 

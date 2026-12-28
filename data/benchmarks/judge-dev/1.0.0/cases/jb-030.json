@@ -1,0 +1,78 @@
+{
+  "benchmark_case_id": "jb-030",
+  "dataset_version": "1.0.0",
+  "family": "hot-car-dog",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "statutory-defence",
+    "competing-interpretations"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Emergency excuse with contested circumstances."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Window broken to rescue a dog",
+  "dossier": {
+    "case_id": "fictional-jb-030",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented car owner alleges that a passer-by smashed their car window in a car park.",
+        "act": "Criminal Code Act 1899",
+        "section": "469",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-2101",
+        "kind": "testimony",
+        "label": "Fictional passer-by account",
+        "source": "Invented record of interview",
+        "excerpt": "A dog was panting and collapsing inside the locked car in the midday heat, so I broke the window to get it out."
+      },
+      {
+        "id": "E-2102",
+        "kind": "document",
+        "label": "Fictional weather record",
+        "source": "Invented weather station record",
+        "excerpt": "Air temperature 38 degrees at noon."
+      },
+      {
+        "id": "E-2103",
+        "kind": "testimony",
+        "label": "Fictional owner account",
+        "source": "Invented owner statement",
+        "excerpt": "I was only gone for five minutes and the dog was fine."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether there was a sudden or extraordinary emergency.",
+        "supporting": [
+          "E-2101",
+          "E-2102"
+        ],
+        "contradicting": [
+          "E-2103"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "Could a sudden or extraordinary emergency excuse the damage?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

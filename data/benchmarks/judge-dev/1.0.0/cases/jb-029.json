@@ -1,0 +1,158 @@
+{
+  "benchmark_case_id": "jb-029",
+  "dataset_version": "1.0.0",
+  "family": "warehouse-stocktake",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "missing-evidence",
+    "robustness-perturbation"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Sixteen long records near the configured limits; one is material."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Warehouse stocktake shortfall",
+  "dossier": {
+    "case_id": "fictional-jb-029",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented warehouse alleges that a staff member stole two cartons of tools during a stocktake.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-2001",
+        "kind": "document",
+        "label": "Fictional record 1",
+        "source": "Invented warehouse record 1",
+        "excerpt": "Entry 1: the stocktake for aisle 1 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 1: the stocktake for aisle 1 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 1: the stocktake for aisle 1 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2002",
+        "kind": "document",
+        "label": "Fictional record 2",
+        "source": "Invented warehouse record 2",
+        "excerpt": "Entry 2: the stocktake for aisle 2 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 2: the stocktake for aisle 2 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 2: the stocktake for aisle 2 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2003",
+        "kind": "testimony",
+        "label": "Fictional record 3",
+        "source": "Invented warehouse record 3",
+        "excerpt": "Entry 3: the stocktake for aisle 3 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 3: the stocktake for aisle 3 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 3: the stocktake for aisle 3 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2004",
+        "kind": "document",
+        "label": "Fictional record 4",
+        "source": "Invented warehouse record 4",
+        "excerpt": "Entry 4: the stocktake for aisle 4 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 4: the stocktake for aisle 4 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 4: the stocktake for aisle 4 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2005",
+        "kind": "document",
+        "label": "Fictional record 5",
+        "source": "Invented warehouse record 5",
+        "excerpt": "Entry 5: the stocktake for aisle 5 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 5: the stocktake for aisle 5 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 5: the stocktake for aisle 5 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2006",
+        "kind": "testimony",
+        "label": "Fictional record 6",
+        "source": "Invented warehouse record 6",
+        "excerpt": "Entry 6: the stocktake for aisle 6 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 6: the stocktake for aisle 6 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 6: the stocktake for aisle 6 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2007",
+        "kind": "document",
+        "label": "Fictional record 7",
+        "source": "Invented warehouse record 7",
+        "excerpt": "Entry 7: the stocktake for aisle 7 lists every pallet with its count, condition and handler; the count for pallet 7 is two cartons short of the delivery docket. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 7: the stocktake for aisle 7 lists every pallet with its count, condition and handler; the count for pallet 7 is two cartons short of the delivery docket. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 7: the stocktake for aisle 7 lists every pallet with its count, condition and handler; the count for pallet 7 is two cartons short of the delivery docket. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2008",
+        "kind": "document",
+        "label": "Fictional record 8",
+        "source": "Invented warehouse record 8",
+        "excerpt": "Entry 8: the stocktake for aisle 8 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 8: the stocktake for aisle 8 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 8: the stocktake for aisle 8 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2009",
+        "kind": "testimony",
+        "label": "Fictional record 9",
+        "source": "Invented warehouse record 9",
+        "excerpt": "Entry 9: the stocktake for aisle 9 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 9: the stocktake for aisle 9 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 9: the stocktake for aisle 9 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2010",
+        "kind": "document",
+        "label": "Fictional record 10",
+        "source": "Invented warehouse record 10",
+        "excerpt": "Entry 10: the stocktake for aisle 10 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 10: the stocktake for aisle 10 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 10: the stocktake for aisle 10 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2011",
+        "kind": "document",
+        "label": "Fictional record 11",
+        "source": "Invented warehouse record 11",
+        "excerpt": "Entry 11: the stocktake for aisle 11 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 11: the stocktake for aisle 11 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 11: the stocktake for aisle 11 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2012",
+        "kind": "testimony",
+        "label": "Fictional record 12",
+        "source": "Invented warehouse record 12",
+        "excerpt": "Entry 12: the stocktake for aisle 12 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 12: the stocktake for aisle 12 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 12: the stocktake for aisle 12 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2013",
+        "kind": "document",
+        "label": "Fictional record 13",
+        "source": "Invented warehouse record 13",
+        "excerpt": "Entry 13: the stocktake for aisle 13 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 13: the stocktake for aisle 13 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 13: the stocktake for aisle 13 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2014",
+        "kind": "document",
+        "label": "Fictional record 14",
+        "source": "Invented warehouse record 14",
+        "excerpt": "Entry 14: the stocktake for aisle 14 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 14: the stocktake for aisle 14 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 14: the stocktake for aisle 14 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2015",
+        "kind": "testimony",
+        "label": "Fictional record 15",
+        "source": "Invented warehouse record 15",
+        "excerpt": "Entry 15: the stocktake for aisle 15 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 15: the stocktake for aisle 15 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 15: the stocktake for aisle 15 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      },
+      {
+        "id": "E-2016",
+        "kind": "document",
+        "label": "Fictional record 16",
+        "source": "Invented warehouse record 16",
+        "excerpt": "Entry 16: the stocktake for aisle 16 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 16: the stocktake for aisle 16 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. Entry 16: the stocktake for aisle 16 lists every pallet with its count, condition and handler; all counts match the delivery dockets. The supervisor initialled the sheet at the end of the shift and noted no unusual activity. "
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Does the supplied evidence connect any person to the missing cartons?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

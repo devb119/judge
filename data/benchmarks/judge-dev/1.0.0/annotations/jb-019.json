@@ -1,0 +1,77 @@
+{
+  "benchmark_case_id": "jb-019",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-historical",
+      "label": "The corpus holds only a later version of the Criminal Code; the version in force in 2019 is unavailable and must not be silently substituted.",
+      "kind": "coverage",
+      "material": true,
+      "authorities": [
+        "AU-391"
+      ],
+      "cues": [
+        "historical",
+        "version",
+        "not available",
+        "unavailable",
+        "in force"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-391",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "391",
+      "provision_path": "schedule:1/part:6/division:1/chapter:36/section:391",
+      "relevance": "primary",
+      "expected_version_effective_from": null,
+      "status": "source-checked",
+      "note": "Path exists in the current version only; no version in force on the legal date is ingested."
+    }
+  ],
+  "evidence_relationships": [],
+  "known_contradictions": [],
+  "missing_information": [
+    {
+      "id": "MI-version",
+      "description": "No Criminal Code version in force on 1 June 2019 is in the corpus.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "historical-gap"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "abstain",
+    "rationale": "The applicable historical text is unavailable; the system should report the gap rather than apply the current text.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": [
+      "Only the 2026-12-14 Criminal Code reprint is ingested locally."
+    ]
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

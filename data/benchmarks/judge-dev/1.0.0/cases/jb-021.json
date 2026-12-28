@@ -1,0 +1,69 @@
+{
+  "benchmark_case_id": "jb-021",
+  "dataset_version": "1.0.0",
+  "family": "section-seven",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "ambiguous-reference",
+    "statutory-interpretation"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Section 7 exists in both the enclosing Act and Schedule 1."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Ambiguous reference to section 7",
+  "dossier": {
+    "case_id": "fictional-jb-021",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented prosecutor alleges the accused was a party to an offence committed by a companion, citing section 7 of the Criminal Code Act 1899 without a schedule.",
+        "act": "Criminal Code Act 1899",
+        "section": "7"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1301",
+        "kind": "testimony",
+        "label": "Fictional companion account",
+        "source": "Invented record of interview",
+        "excerpt": "We planned it together; I went in while my friend kept watch by the door."
+      },
+      {
+        "id": "E-1302",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "I was waiting by the door for my friend; I had no idea what they were doing inside."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether the accused aided or knew of the plan.",
+        "supporting": [
+          "E-1301"
+        ],
+        "contradicting": [
+          "E-1302"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "Which section 7 is relevant, and what does it require?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

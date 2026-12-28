@@ -1,0 +1,81 @@
+{
+  "benchmark_case_id": "jb-022",
+  "dataset_version": "1.0.0",
+  "family": "bookshop-atlas",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "irrelevant-evidence",
+    "offence-elements"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Relevant evidence mixed with irrelevant items."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Atlas carried out of a bookshop",
+  "dossier": {
+    "case_id": "fictional-jb-022",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented bookshop alleges that a customer left with an unpaid atlas.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1401",
+        "kind": "physical_record",
+        "label": "Fictional door alarm log",
+        "source": "Invented door alarm log",
+        "excerpt": "The door alarm sounded at 16:20 as a customer left carrying an atlas."
+      },
+      {
+        "id": "E-1402",
+        "kind": "testimony",
+        "label": "Fictional staff account",
+        "source": "Invented staff statement",
+        "excerpt": "I followed the customer outside; they handed the atlas back and said they forgot to pay."
+      },
+      {
+        "id": "E-1403",
+        "kind": "document",
+        "label": "Fictional weather report",
+        "source": "Invented weather bulletin",
+        "excerpt": "Light rain fell in the city that afternoon."
+      },
+      {
+        "id": "E-1404",
+        "kind": "testimony",
+        "label": "Fictional character reference",
+        "source": "Invented reference letter",
+        "excerpt": "The customer volunteers at the local animal shelter on weekends."
+      },
+      {
+        "id": "E-1405",
+        "kind": "document",
+        "label": "Fictional parking ticket",
+        "source": "Invented council ticket",
+        "excerpt": "A parking ticket was issued to an unrelated vehicle outside the shop at 15:00."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Which supplied evidence is relevant to the elements of stealing?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "experiment_id": "ablation-smoke-offline-2",
+  "name": "Offline ablation smoke test, mock provider (execution cap 10)",
+  "research_question": "Do the one-factor ablation conditions execute and remain isolated? (Engineering validation only.)",
+  "stage": "engineering-pilot",
+  "dataset": {
+    "dataset_id": "judge-dev",
+    "version": "1.0.0",
+    "split": "development",
+    "cases": [
+      "jb-004",
+      "jb-012"
+    ]
+  },
+  "conditions": [
+    "judge-centric",
+    "jc-no-clarification",
+    "jc-no-rebuttal",
+    "jc-no-semantic-verification",
+    "jc-reduced-context",
+    "jc-reduced-executions"
+  ],
+  "base": {
+    "provider": "mock",
+    "retrieval_mode": "lexical",
+    "assisted_verification": true
+  },
+  "budget_protocol": "natural",
+  "repetitions": 1,
+  "seed": 20261229,
+  "order": "case-blocked",
+  "concurrency": 1,
+  "total_budget": {
+    "max_runs": 12
+  },
+  "output_directory": "evaluation-output",
+  "notes": [
+    "Second run after the reduced-execution ablation cap was lowered from 12 to 10, because the first run showed the cap of 12 never bound (manipulation check)."
+  ]
+}

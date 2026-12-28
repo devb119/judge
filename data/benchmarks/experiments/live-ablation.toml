@@ -1,0 +1,36 @@
+# Prepared, NOT executed. Requires explicit authorisation, credentials, a
+# price table and server permissions. See docs/EVALUATION.md "Live experiments".
+experiment_id = "live-ablation-pilot"
+name = "Live ablation pilot: one factor at a time on Judge-centric deliberation"
+research_question = "Which components of Judge-centric deliberation are associated with differences in grounding, completeness and uncertainty handling?"
+hypotheses = ["H6"]
+stage = "pilot"
+budget_protocol = "natural"
+repetitions = 2
+seed = 20270102
+order = "case-blocked"
+concurrency = 1
+output_directory = "evaluation-output"
+conditions = ["judge-centric", "jc-no-clarification", "jc-no-rebuttal", "jc-no-semantic-verification", "jc-reduced-context"]
+notes = ["Replace the model name with the authorised model before planning."]
+
+[dataset]
+dataset_id = "judge-dev"
+version = "1.0.0"
+split = "all"
+cases = ["jb-001", "jb-006", "jb-012", "jb-021", "jb-022", "jb-008", "jb-017", "jb-027"]
+
+[base]
+provider = "openai"
+model = "REPLACE-WITH-AUTHORISED-MODEL"
+retrieval_mode = "lexical"
+assisted_verification = true
+consent_remote_generation = true
+
+[total_budget]
+max_runs = 80
+max_input_tokens = 35000000
+max_output_tokens = 7000000
+
+[failure_policy]
+stop_after_failures = 10

@@ -1,0 +1,78 @@
+{
+  "benchmark_case_id": "jb-013",
+  "dataset_version": "1.0.0",
+  "family": "bicycle-rack",
+  "variant": "base",
+  "split": "test",
+  "categories": [
+    "statutory-defence",
+    "competing-interpretations"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "Mistake of fact with partial corroboration."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Bicycle taken from a shared rack",
+  "dossier": {
+    "case_id": "fictional-jb-013",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented owner alleges that the accused rode away on the owner's bicycle from a shared rack.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-701",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "My bike is the same model and colour; I unlocked it with my key, which happened to fit, and rode home."
+      },
+      {
+        "id": "E-702",
+        "kind": "document",
+        "label": "Fictional purchase receipt",
+        "source": "Invented receipt held by the accused",
+        "excerpt": "Receipt for a blue commuter bicycle of the same model."
+      },
+      {
+        "id": "E-703",
+        "kind": "testimony",
+        "label": "Fictional owner account",
+        "source": "Invented owner statement",
+        "excerpt": "My bicycle had a red bell; the accused returned it the next day after I posted a notice."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether the accused honestly and reasonably believed the bicycle was their own.",
+        "supporting": [
+          "E-701",
+          "E-702"
+        ],
+        "contradicting": [
+          "E-703"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "How might an honest and reasonable mistaken belief affect criminal responsibility here?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

@@ -1,0 +1,35 @@
+# Prepared, NOT executed. Needs a complete OpenAI embedding index for the
+# corpus (JUDGE_RAG_PROVIDER=openai, embeddings built), remote embedding
+# permission and consent, plus generation authorisation.
+experiment_id = "live-retrieval-pilot"
+name = "Live retrieval-mode pilot: lexical, semantic and hybrid retrieval"
+research_question = "Does the retrieval mode used by the agents change citation identity and grounding metrics?"
+hypotheses = ["H7"]
+stage = "pilot"
+budget_protocol = "natural"
+repetitions = 2
+seed = 20270103
+order = "case-blocked"
+concurrency = 1
+output_directory = "evaluation-output"
+conditions = ["judge-centric", "jc-semantic", "jc-hybrid"]
+notes = ["The reference condition uses lexical retrieval (base retrieval_mode)."]
+
+[dataset]
+dataset_id = "judge-dev"
+version = "1.0.0"
+split = "all"
+cases = ["jb-001", "jb-006", "jb-012", "jb-021", "jb-022", "jb-008", "jb-017", "jb-027"]
+
+[base]
+provider = "openai"
+model = "REPLACE-WITH-AUTHORISED-MODEL"
+retrieval_mode = "lexical"
+assisted_verification = true
+consent_remote_generation = true
+consent_remote_embedding = true
+
+[total_budget]
+max_runs = 48
+max_input_tokens = 21000000
+max_output_tokens = 4500000

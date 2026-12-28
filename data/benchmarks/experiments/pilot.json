@@ -1,0 +1,28 @@
+{
+  "experiment_id": "pilot-offline",
+  "name": "Offline engineering pilot: three profiles, mock provider",
+  "research_question": "Does the evaluation pipeline plan, execute, persist, score and export every observation for the three workflow profiles? (Engineering validation only; mock outputs say nothing about legal reasoning quality.)",
+  "hypotheses": [],
+  "stage": "engineering-pilot",
+  "dataset": {
+    "dataset_id": "judge-dev",
+    "version": "1.0.0",
+    "split": "development",
+    "cases": ["jb-001", "jb-006", "jb-021", "jb-028", "jb-029"]
+  },
+  "conditions": ["single-agent", "independent", "judge-centric"],
+  "base": {
+    "provider": "mock",
+    "retrieval_mode": "lexical",
+    "assisted_verification": true
+  },
+  "budget_protocol": "natural",
+  "repetitions": 1,
+  "seed": 20261228,
+  "order": "randomised",
+  "concurrency": 1,
+  "total_budget": {"max_runs": 15},
+  "failure_policy": {"stop_after_failures": 10},
+  "output_directory": "evaluation-output",
+  "notes": ["Mock provider: engineering validation only."]
+}

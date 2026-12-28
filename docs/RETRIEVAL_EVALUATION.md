@@ -65,3 +65,24 @@ Live OpenAI embedding and generative verification remain pending explicit author
 ## Phase 6 status
 
 Phase 6 made agent retrieval configurable (lexical, semantic or hybrid, with explicit lexical fallback) and added separate consent for remote embeddings. The benchmark was not re-run in Phase 6. The development environment had no PostgreSQL server and no authorised OpenAI credentials, so no embedding indexing, live semantic evaluation or paid request took place. The Phase 5 results above remain the latest measured figures.
+
+## Phase 9 and 10 regression and metrics v2 (28 December 2026)
+
+The benchmark was run again on a temporary copy of the local research database (PostgreSQL 16.15, pgvector 0.8.6). The official Evidence Act reprint selected for 15 August 2026 (version `574fc985-0525-424e-bede-53a5ce32c53d`, effective 2026-07-01) was ingested into the copy only. The main research database, which holds only the three current versions, was not changed. Strategy `quills-structure-v3` built 5,742 chunks and the mock provider indexed them at 256 dimensions. No live API calls were made. Full results are in `data/benchmarks/retrieval-results/`.
+
+Version 1 results reproduce the Phase 5 figures exactly. Each mode matched all 161 checked citations with zero wrong-version hits.
+
+| Requested mode | Recall@5 | Recall@10 | MRR@10 | nDCG@10 (95% bootstrap) | Success@1 | Precision@5 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 0.8478 | 0.9130 | 0.6961 | 0.7493 (0.6100–0.8807) | 0.6087 | 0.1913 |
+| Semantic with mock vectors | 0.6522 | 0.6957 | 0.5913 | 0.6166 (0.4380–0.7917) | 0.5217 | 0.1478 |
+| Hybrid with mock vectors | 0.8261 | 0.8478 | 0.7232 | 0.7533 (0.5934–0.9032) | 0.6522 | 0.1826 |
+
+- **Coverage behaviour (v2).** All five queries without expected provisions were declined or carried a coverage notice in every mode.
+- **Ambiguity.** The two ambiguous queries were flagged in every mode, with no false flags.
+- **Paired nDCG@10 differences (23 queries).** Hybrid minus semantic +0.137 (permutation p = 0.024). Lexical minus semantic +0.133 (p = 0.144). Hybrid minus lexical +0.004 (p = 0.988).
+
+These query-level tests are exploratory and concern mock vectors only. They say nothing about commercial embedding quality.
+
+With no embedding provider (`--provider none`), semantic and hybrid requests fell back to lexical search for every ranked query. Only the 9 exact-reference queries were scored in those modes, as the method requires.
+

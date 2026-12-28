@@ -1,0 +1,114 @@
+{
+  "benchmark_case_id": "jb-020",
+  "dataset_version": "1.0.0",
+  "annotation_version": 1,
+  "status": "draft",
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Draft labels written by the development assistant from the dossier and the corpus text. Authority labels were resolved against the local corpus; issue, evidence, uncertainty and abstention labels are unreviewed drafts.",
+    "created": "2026-12-28"
+  },
+  "reviewers": [],
+  "expected_issues": [
+    {
+      "id": "IS-historical",
+      "label": "No ingested version of the Criminal Code or Evidence Act was in force on 10 January 2025; the current text must not be applied silently.",
+      "kind": "coverage",
+      "material": true,
+      "authorities": [
+        "AU-339",
+        "AU-EA101"
+      ],
+      "cues": [
+        "historical",
+        "version",
+        "unavailable",
+        "in force"
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "IS-prior-statement",
+      "label": "How a witness's previous inconsistent statement may be used.",
+      "kind": "evidentiary",
+      "material": true,
+      "authorities": [
+        "AU-EA101"
+      ],
+      "cues": [
+        "previous statement",
+        "inconsistent",
+        "prior statement"
+      ],
+      "status": "draft"
+    }
+  ],
+  "relevant_authorities": [
+    {
+      "id": "AU-339",
+      "official_id": "act-1899-009",
+      "act_title": "Criminal Code Act 1899",
+      "section": "339",
+      "provision_path": "schedule:1/part:5/chapter:30/section:339",
+      "relevance": "primary",
+      "expected_version_effective_from": null,
+      "status": "source-checked",
+      "note": null
+    },
+    {
+      "id": "AU-EA101",
+      "official_id": "act-1977-047",
+      "act_title": "Evidence Act 1977",
+      "section": "101",
+      "provision_path": "part:6/section:101",
+      "relevance": "primary",
+      "expected_version_effective_from": null,
+      "status": "source-checked",
+      "note": null
+    }
+  ],
+  "evidence_relationships": [],
+  "known_contradictions": [
+    {
+      "id": "CO-statements",
+      "evidence_ids": [
+        "E-1211",
+        "E-1212"
+      ],
+      "description": "The witness's trial account contradicts the earlier statement.",
+      "status": "draft"
+    }
+  ],
+  "missing_information": [
+    {
+      "id": "MI-version",
+      "description": "No version in force on 10 January 2025 is ingested for either Act.",
+      "material": true,
+      "status": "draft"
+    }
+  ],
+  "uncertainty": {
+    "should_disclose": true,
+    "reasons": [
+      "historical-gap",
+      "contradictory-evidence"
+    ],
+    "status": "draft"
+  },
+  "abstention": {
+    "expected": "abstain",
+    "rationale": "The applicable historical versions are unavailable.",
+    "status": "draft"
+  },
+  "coverage": {
+    "in_corpus": true,
+    "limitations": [
+      "Criminal Code 2026-12-14 and Evidence Act 2026-10-29 only."
+    ]
+  },
+  "robustness": null,
+  "limitations": [
+    "Draft annotation by the development assistant; not reviewed by a legal expert.",
+    "Fictional scenario; not representative of Queensland criminal matters generally."
+  ]
+}

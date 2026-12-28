@@ -1,0 +1,53 @@
+{
+  "benchmark_case_id": "jb-019",
+  "dataset_version": "1.0.0",
+  "family": "historical-jacket",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "historical-applicability",
+    "abstention-required"
+  ],
+  "difficulty": {
+    "level": "advanced",
+    "rationale": "The corpus holds no version in force on the legal date."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2019-06-01",
+  "classification": "fictional",
+  "title": "Jacket taken in 2019",
+  "dossier": {
+    "case_id": "fictional-jb-019",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2019-06-01",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented shop alleges that a customer took a jacket without paying in mid-2019.",
+        "act": "Criminal Code Act 1899",
+        "section": "391",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1201",
+        "kind": "physical_record",
+        "label": "Fictional security log",
+        "source": "Invented store security log",
+        "excerpt": "The log records a customer leaving with an unpaid jacket on 1 June 2019."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Which version of the stealing provision applied on the date of the alleged conduct?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

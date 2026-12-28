@@ -3,12 +3,11 @@
 import json
 from datetime import datetime
 from typing import Annotated, Literal
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
 
-from judge_api.agents.registry import PROMPT_VERSION
 from judge_api.agents.schemas import Role, TaskKind
 from judge_api.http import (
     StoreDep,
@@ -18,16 +17,9 @@ from judge_api.http import (
     token_verified,
 )
 from judge_api.orchestration.schemas import ProfileName, WorkflowConfig
-from judge_api.persistence.store import NewRun, Store
-from judge_api.runs.config import (
-    CONFIG_VERSION,
-    CaseFacts,
-    build_manifest,
-    check_permissions,
-    request_digest,
-    resolve_config,
-)
+from judge_api.persistence.store import Store
 from judge_api.runs.export import bundle
+from judge_api.runs.queue import queue_run
 from judge_api.runs.schemas import (
     TERMINAL_STATUSES,
     CancelResult,
@@ -81,48 +73,15 @@ async def start_run(
     idempotency_key: str | None,
     rerun_of: UUID | None = None,
 ) -> tuple[RunDetail, bool]:
-    settings = settings_of(request)
-    case = await store.get_case(case_id)
-    revision_id = revision_id or case.current_revision_id
-    if revision_id is None:
-        raise HTTPException(409, "The case has no revision to run.")
-    revision = await store.get_revision(case_id, revision_id)
-    config = resolve_config(config, settings)
-    facts = CaseFacts(case.classification, case.research_use, case.status)
-    check_permissions(
-        config,
-        facts,
-        revision.dossier,
-        settings,
-        token_verified=token_verified(request),
-    )
-    manifest = build_manifest(
-        config=config,
+    detail, created = await queue_run(
+        store,
+        settings_of(request),
         case_id=case_id,
-        revision_id=revision.id,
-        revision_number=revision.number,
-        fingerprint=revision.dossier_fingerprint,
-        schema_version=revision.schema_version,
-        case=facts,
-        settings=settings,
-        corpus_versions=await store.corpus_versions(),
-    )
-    detail, created = await store.create_run(
-        NewRun(
-            id=uuid4(),
-            case_id=case_id,
-            revision_id=revision.id,
-            rerun_of=rerun_of,
-            config=config,
-            config_version=CONFIG_VERSION,
-            prompt_version=PROMPT_VERSION,
-            manifest=manifest,
-            request_digest=request_digest(revision.id, config),
-            idempotency_key=idempotency_key,
-            max_queued=settings.workflow_max_queued_runs,
-            expected_classification=case.classification,
-            expected_research_use=case.research_use,
-        )
+        revision_id=revision_id,
+        config=config,
+        idempotency_key=idempotency_key,
+        token_verified=token_verified(request),
+        rerun_of=rerun_of,
     )
     if created:
         manager_of(request).wake()

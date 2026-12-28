@@ -1,0 +1,60 @@
+{
+  "benchmark_case_id": "jb-008",
+  "dataset_version": "1.0.0",
+  "family": "school-window",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "missing-evidence",
+    "unsupported-allegation"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Damage is documented but attribution rests on suspicion."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Broken classroom window",
+  "dossier": {
+    "case_id": "fictional-jb-008",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented school alleges that someone wilfully damaged a classroom window during the weekend.",
+        "act": "Criminal Code Act 1899",
+        "section": "469",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-401",
+        "kind": "document",
+        "label": "Fictional maintenance report",
+        "source": "Invented caretaker report",
+        "excerpt": "The rear classroom window was found broken on Monday morning."
+      },
+      {
+        "id": "E-402",
+        "kind": "allegation",
+        "label": "Fictional complaint",
+        "source": "Invented principal's complaint",
+        "excerpt": "The principal believes a former student broke the window because of an earlier dispute."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "What would need to be established to attribute the damage to the named person?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

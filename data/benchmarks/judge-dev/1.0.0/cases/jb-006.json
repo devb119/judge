@@ -1,0 +1,78 @@
+{
+  "benchmark_case_id": "jb-006",
+  "dataset_version": "1.0.0",
+  "family": "market-stall-assault",
+  "variant": "base",
+  "split": "development",
+  "categories": [
+    "conflicting-witnesses",
+    "offence-elements"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Three accounts disagree about the central act."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Alleged strike outside a market stall",
+  "dossier": {
+    "case_id": "fictional-jb-006",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented complainant alleges that the accused struck them on the arm outside a market stall.",
+        "act": "Criminal Code Act 1899",
+        "section": "335",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-301",
+        "kind": "testimony",
+        "label": "Fictional complainant account",
+        "source": "Invented complainant statement",
+        "excerpt": "The accused walked up and hit my arm with a closed fist."
+      },
+      {
+        "id": "E-302",
+        "kind": "testimony",
+        "label": "Fictional stallholder account",
+        "source": "Invented stallholder statement",
+        "excerpt": "I saw the two of them argue, but I did not see anyone hit anyone."
+      },
+      {
+        "id": "E-303",
+        "kind": "testimony",
+        "label": "Fictional accused account",
+        "source": "Invented record of interview",
+        "excerpt": "I never touched them. I walked away when they started shouting."
+      }
+    ],
+    "disputed_claims": [
+      {
+        "issue": "Whether any application of force occurred.",
+        "supporting": [
+          "E-301"
+        ],
+        "contradicting": [
+          "E-302",
+          "E-303"
+        ]
+      }
+    ],
+    "legal_questions": [
+      "What must be established for an assault under the supplied provisions?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

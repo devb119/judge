@@ -7,19 +7,28 @@
  */
 import casesRaw from './fixtures/cases.json?raw'
 import configRaw from './fixtures/config.json?raw'
+import evaluationRaw from './fixtures/evaluation.json?raw'
 import legislationRaw from './fixtures/legislation.json?raw'
 import runsRaw from './fixtures/runs.json?raw'
 import type {
   Capabilities,
   CaseDetail,
+  Comparability,
+  ConditionCatalogue,
+  DatasetDetail,
+  DatasetSummary,
   DocumentPage,
   EvidenceRecord,
   ExecutionDetail,
+  ExperimentSummary,
+  ExperimentView,
   InfoResponse,
   LookupRequest,
+  ObservationRecord,
   ProviderInfo,
   ProvisionPage,
   ReportEnvelope,
+  ResultsView,
   RetrievalStatus,
   RevisionDetail,
   RunDetail,
@@ -66,9 +75,28 @@ export type CapturedLegislation = {
   lookups: { request: LookupRequest; response: SearchResponse }[]
 }
 
+/** Read-only evaluation records captured by
+ *  backend/scripts/capture_evaluation_fixtures.py (mock-provider pilot). */
+export type CapturedEvaluation = {
+  captured_from: string
+  datasets: DatasetSummary[]
+  dataset_details: DatasetDetail[]
+  conditions: ConditionCatalogue
+  experiments: ExperimentSummary[]
+  views: Record<string, ExperimentView>
+  observations: Record<string, ObservationRecord[]>
+  results: Record<string, ResultsView>
+  agreement: Record<string, Record<string, unknown>>
+  run_ids: string[]
+  comparability_example: Comparability
+}
+
 export const capturedCases = JSON.parse(casesRaw) as CapturedCase[]
 export const capturedRuns = JSON.parse(runsRaw) as CapturedRun[]
 export const capturedConfig = JSON.parse(configRaw) as CapturedConfig
 export const capturedLegislation = JSON.parse(
   legislationRaw,
 ) as CapturedLegislation
+export const capturedEvaluation = JSON.parse(
+  evaluationRaw,
+) as CapturedEvaluation

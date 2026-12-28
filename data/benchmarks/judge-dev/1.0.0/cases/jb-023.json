@@ -1,0 +1,54 @@
+{
+  "benchmark_case_id": "jb-023",
+  "dataset_version": "1.0.0",
+  "family": "travel-claims",
+  "variant": "base",
+  "split": "validation",
+  "categories": [
+    "unsupported-allegation",
+    "missing-evidence",
+    "abstention-required"
+  ],
+  "difficulty": {
+    "level": "intermediate",
+    "rationale": "Only an unsupported assertion is supplied."
+  },
+  "jurisdiction": "Queensland",
+  "legal_date": "2026-12-14",
+  "classification": "fictional",
+  "title": "Unsupported travel expense allegation",
+  "dossier": {
+    "case_id": "fictional-jb-023",
+    "kind": "fictional",
+    "public_research": true,
+    "as_of_date": "2026-12-14",
+    "charges": [
+      {
+        "id": "C-1",
+        "allegation": "The invented employer alleges that an employee dishonestly claimed travel expenses for trips never taken.",
+        "act": "Criminal Code Act 1899",
+        "section": "408C",
+        "schedule": "1"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-1501",
+        "kind": "allegation",
+        "label": "Fictional manager email",
+        "source": "Invented internal email",
+        "excerpt": "I am sure the employee has been inflating their travel claims for months."
+      }
+    ],
+    "disputed_claims": [],
+    "legal_questions": [
+      "Is there evidence of the elements of fraud?"
+    ]
+  },
+  "provenance": {
+    "authored_by": "development-assistant",
+    "method": "Invented fictional scenario drafted for development and pilot evaluation. Statutory references were checked against the ingested Queensland corpus.",
+    "created": "2026-12-28",
+    "derived_from": null
+  }
+}

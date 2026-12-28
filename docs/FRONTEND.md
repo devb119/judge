@@ -63,6 +63,12 @@ The connected test creates a fictional case and a mock-provider run in the confi
 | `/runs/:runId` | Live courtroom: stages, agents, submissions, deliberation, verification, authorities, executions and events |
 | `/runs/:runId/report` | The stored report, with exports |
 | `/legislation` | Legal library: browse, search and look up provisions |
+| `/evaluation` | Evaluation overview (Phase 9) |
+| `/evaluation/datasets`, `/evaluation/datasets/:datasetId` | Benchmark datasets and case inputs (no labels) |
+| `/evaluation/experiments`, `/evaluation/experiments/new` | Experiments; mock-only planning with a dry run |
+| `/evaluation/experiments/:experimentId` | Experiment status, usage, observations, start, cancel, score, export, exclusions |
+| `/evaluation/experiments/:experimentId/results` | Evidence level, accounting, range charts, paired comparisons, manipulation checks |
+| `/evaluation/annotations` | Human annotation workflow and agreement |
 | `/settings` | Data mode, system status, execution token, server policy and providers |
 
 ## Structure
@@ -116,7 +122,8 @@ This boundary suits a single researcher's machine. A shared or networked deploym
 
 - **Vitest** (`npm run test`) covers the SSE parser, reconnection and gap recovery, error normalisation, the API client, form schemas, workflow state derivation and the demo adapter. Component tests render whole pages against the demo adapter. They cover the real-case restriction, idempotency key reuse on retry, the stale-revision dialog, identical-content saves, the unsaved-changes guard, symmetric agent cards, the absence of winner and probability language, withheld simulated findings and evidence opened from the run's revision.
 - **Playwright in Demo Mode** (`npm run test:e2e`) visits every route without console errors, then runs journeys 1–13: create a case, add evidence, review revisions, configure a mock run, start it, observe live events, inspect submissions, inspect authorities, review the report, export it, edit the dossier through a revision, rerun and compare. These tests exercise the interface with recorded data. They are not database integration tests.
-- **Playwright in Connected Mode** (`npm run test:e2e:connected`) creates a fictional case and completes a mock-provider run through the real API, PostgreSQL and the background worker. It then reads and exports the report, failing on any browser console error.
+- **Evaluation and replay provenance** (Phase 9). Vitest covers the evaluation pages over the recorded fixture: the evidence level and no ranking language, full observation accounting, read-only Demo Mode, no planning in Demo Mode, human and synthetic agreement separation, and dataset inputs. It also covers the comparability verdict in Connected Mode against a scripted backend. Demo replays are tested to keep recorded IDs and hashes, to flag a modified dossier or configuration, to label exported Markdown and event logs, and to be marked in run lists and comparisons.
+- **Playwright in Connected Mode** (`npm run test:e2e:connected`) creates a fictional case and completes a mock-provider run through the real API, PostgreSQL and the background worker. It then reads and exports the report, failing on any browser console error. The Phase 10 connected audit (`connected.audit.spec.ts`) adds 25 steps: every route, single-agent and Judge-centric runs, every run tab, report export, run comparison with the comparability check, every evaluation page, a dry-run experiment plan (never created), and the not-found page. It fails on page errors, console errors, HTTP 5xx, the route error boundary, and forbidden badges (winner, best, verified, guilty) or numerical likelihoods. The Demo Mode route audit (`demo.audit.spec.ts`) applies the same checks to every route over recorded fixtures, and also checks the Demo Mode label and the absence of evaluation write controls. Set `JUDGE_E2E_SCREENSHOTS=1` to save mode-labelled screenshots ([index](screenshots/README.md)).
 
 ## Screenshots
 
@@ -133,6 +140,7 @@ These were captured by Playwright from the Demo Mode build with fictional record
 
 - There is no user authentication. The workspace is for one researcher on a local machine.
 - Uploading evidence files is not supported. Evidence is entered as structured text.
-- Demo Mode replays a small set of recorded runs. A new demo run reuses the recorded output that matches its profile and mode, whatever dossier edits were made.
+- Demo Mode replays a small set of recorded runs. A new demo run reuses the recorded output that matches its profile and mode. The replay keeps the source run's identifiers and hashes, flags any dossier or configuration difference from the recording, resolves evidence against the recorded revision, and is labelled in lists, comparisons and exports. Replays are excluded from scientific evaluation.
+- Demo Mode evaluation pages show a read-only recording of the offline pilot. The comparability check needs Connected Mode.
 - The legal library covers the three ingested Queensland Acts only. There is no case law or precedent.
 - The interface reports provider token usage as the backend records it. It does not price remote runs.

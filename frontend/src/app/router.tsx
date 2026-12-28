@@ -102,6 +102,79 @@ export const routes: RouteObject[] = [
         lazy: page(() => import('../features/legislation/LegislationPage')),
       },
       {
+        path: 'evaluation',
+        handle: h({ crumb: 'Evaluation' }),
+        children: [
+          {
+            index: true,
+            lazy: page(() => import('../features/evaluation/EvaluationPage')),
+          },
+          {
+            path: 'datasets',
+            handle: h({ crumb: 'Datasets' }),
+            children: [
+              {
+                index: true,
+                lazy: page(() => import('../features/evaluation/DatasetsPage')),
+              },
+              {
+                path: ':datasetId',
+                handle: h({ crumb: (p) => p.datasetId ?? 'Dataset' }),
+                lazy: page(
+                  () => import('../features/evaluation/DatasetDetailPage'),
+                ),
+              },
+            ],
+          },
+          {
+            path: 'experiments',
+            handle: h({ crumb: 'Experiments' }),
+            children: [
+              {
+                index: true,
+                lazy: page(
+                  () => import('../features/evaluation/ExperimentsPage'),
+                ),
+              },
+              {
+                path: 'new',
+                handle: h({ crumb: 'Plan an experiment' }),
+                lazy: page(
+                  () => import('../features/evaluation/NewExperimentPage'),
+                ),
+              },
+              {
+                path: ':experimentId',
+                handle: h({
+                  crumb: (p) => `Experiment ${shortId(p.experimentId)}`,
+                }),
+                children: [
+                  {
+                    index: true,
+                    lazy: page(
+                      () =>
+                        import('../features/evaluation/ExperimentDetailPage'),
+                    ),
+                  },
+                  {
+                    path: 'results',
+                    handle: h({ crumb: 'Results' }),
+                    lazy: page(
+                      () => import('../features/evaluation/ResultsPage'),
+                    ),
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            path: 'annotations',
+            handle: h({ crumb: 'Annotations' }),
+            lazy: page(() => import('../features/evaluation/AnnotationsPage')),
+          },
+        ],
+      },
+      {
         path: 'settings',
         handle: h({ crumb: 'Settings and status' }),
         lazy: page(() => import('../features/settings/SettingsPage')),

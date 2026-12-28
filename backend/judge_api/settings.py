@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="JUDGE_",
         env_file=REPOSITORY_ROOT / ".env",
+        # Validation errors must never echo a rejected credential.
+        hide_input_in_errors=True,
         env_file_encoding="utf-8",
         extra="ignore",
     )
@@ -90,6 +92,10 @@ class Settings(BaseSettings):
         max_length=20,
     )
     cases_allow_deletion: bool = False
+    # Phase 9 evaluation. The scheduler only advances experiments that were
+    # explicitly started; paid experiments also need a recorded confirmation.
+    evaluation_scheduler_enabled: bool = True
+    evaluation_poll_seconds: float = Field(default=2.0, ge=0.05, le=60)
     # API limits.
     api_page_limit: int = Field(default=100, ge=10, le=500)
     event_page_limit: int = Field(default=500, ge=10, le=5000)

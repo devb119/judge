@@ -30,6 +30,8 @@ import {
   describeEvent,
   isActive,
 } from '../../lib/workflow'
+import { ReplayNotice } from '../../components/ReplayNotice'
+import { evidenceRevisionOf, replayOfRun } from '../../lib/replay'
 import { ModeBadge, ProviderBadge } from '../runs/shared'
 import { AuthoritiesView, DeliberationView, VerificationView } from './analysis'
 import {
@@ -177,11 +179,13 @@ export default function CourtroomPage() {
   const budget = latestBudget(events)
   const finalReport = report.data?.report ?? null
   const replayed = (location.state as { replayed?: boolean } | null)?.replayed
+  const replay = replayOfRun(r)
+  const evidenceSource = evidenceRevisionOf(r)
 
   return (
     <SourceInspectorProvider
-      caseId={r.case_id}
-      revisionId={r.revision_id}
+      caseId={evidenceSource.caseId}
+      revisionId={evidenceSource.revisionId}
       locators={locators}
     >
       <div className="space-y-5">
@@ -250,11 +254,16 @@ export default function CourtroomPage() {
             duplicate run was started.
           </Notice>
         )}
-        {mode === 'demo' && (
-          <Notice tone="warning">
-            Demo replay of a run recorded with the offline mock provider. Event
-            timing is simulated in the browser; content is the recorded output.
-          </Notice>
+        {replay ? (
+          <ReplayNotice replay={replay} />
+        ) : (
+          mode === 'demo' && (
+            <Notice tone="warning">
+              Recorded run captured from the real backend with the offline mock
+              provider. Event timing is simulated in the browser; content is the
+              recorded output.
+            </Notice>
+          )
         )}
         <Notice tone="neutral">
           {RUN_STATUS[r.status]?.description} Outputs are research material for
